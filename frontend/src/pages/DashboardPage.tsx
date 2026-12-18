@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Languages } from "lucide-react";
+import { Download, Languages, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   Area,
@@ -108,6 +109,7 @@ const LABELS = {
 export function DashboardPage() {
   const { owner } = useAuth();
   const { lang, setLang } = useLanguage();
+  const [selectedCardIdx, setSelectedCardIdx] = useState<number | null>(null);
   const t = LABELS[lang];
 
   const handleLangChange = (next: "en" | "ta") => {
@@ -321,12 +323,14 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Top 3 Donut-Ring KPI Cards */}
+      {/* Top 9 Donut-Ring KPI Cards (Click for details popup) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {topRings.map((card) => (
-          <div
+        {topRings.map((card, idx) => (
+          <button
             key={card.title}
-            className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs"
+            type="button"
+            onClick={() => setSelectedCardIdx(idx)}
+            className="flex w-full items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-xs transition-all hover:border-purple-300 hover:shadow-md cursor-pointer"
           >
             <div className="h-16 w-16 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -338,8 +342,8 @@ export function DashboardPage() {
                     outerRadius={30}
                     strokeWidth={0}
                   >
-                    {card.ringData.map((_, idx) => (
-                      <Cell key={idx} fill={card.colors[idx % card.colors.length]} />
+                    {card.ringData.map((_, cIdx) => (
+                      <Cell key={cIdx} fill={card.colors[cIdx % card.colors.length]} />
                     ))}
                   </Pie>
                 </PieChart>
@@ -354,7 +358,7 @@ export function DashboardPage() {
                 </span>
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -484,6 +488,111 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* KPI Card Detail Popup Modal */}
+      {selectedCardIdx !== null && topRings[selectedCardIdx] && (() => {
+        const card = topRings[selectedCardIdx];
+        const detailsList: { label: string; value: string }[][] = [
+          [
+            { label: t.totalCollections, value: formatINR(data.total_collections) },
+            { label: t.approvedLoanValue, value: formatINR(data.total_approved_value) },
+            { label: t.totalOutstanding, value: formatINR(data.total_outstanding) },
+            { label: lang === "ta" ? "வசூல் விகிதம்" : "Recovery Rate", value: `${recoveryPct}%` },
+          ],
+          [
+            { label: t.totalOutstanding, value: formatINR(data.total_outstanding) },
+            { label: t.overdue, value: formatINR(data.total_overdue_amount) },
+            { label: t.totalCollections, value: formatINR(data.total_collections) },
+          ],
+          [
+            { label: lang === "ta" ? "மொத்த வாடிக்கையாளர்கள்" : "Total Customers", value: String(data.total_customers) },
+            { label: lang === "ta" ? "செயலில் உள்ள கடன்கள்" : "Active Loans", value: String(data.active_loans) },
+            { label: lang === "ta" ? "முடிந்த கடன்கள்" : "Closed Loans", value: String(data.closed_loans) },
+          ],
+          [
+            { label: t.approvedLoanValue, value: formatINR(data.total_approved_value) },
+            { label: t.netDisbursement, value: formatINR(data.total_net_disbursement) },
+            { label: t.advanceInterest, value: formatINR(data.total_advance_interest) },
+            { label: t.loans, value: String(data.active_loans + data.closed_loans) },
+          ],
+          [
+            { label: t.netDisbursement, value: formatINR(data.total_net_disbursement) },
+            { label: t.approvedLoanValue, value: formatINR(data.total_approved_value) },
+            { label: t.advanceInterest, value: formatINR(data.total_advance_interest) },
+          ],
+          [
+            { label: t.advanceInterest, value: formatINR(data.total_advance_interest) },
+            { label: t.approvedLoanValue, value: formatINR(data.total_approved_value) },
+            { label: t.netDisbursement, value: formatINR(data.total_net_disbursement) },
+          ],
+          [
+            { label: t.todaysScheduled, value: formatINR(data.today_scheduled_collection) },
+            { label: t.todaysCollected, value: formatINR(data.today_actual_collection) },
+            { label: t.todaysPending, value: formatINR(data.today_pending_collection) },
+          ],
+          [
+            { label: t.todaysCollected, value: formatINR(data.today_actual_collection) },
+            { label: t.todaysScheduled, value: formatINR(data.today_scheduled_collection) },
+            { label: t.todaysPending, value: formatINR(data.today_pending_collection) },
+          ],
+          [
+            { label: t.todaysPending, value: formatINR(data.today_pending_collection) },
+            { label: t.overdue, value: formatINR(data.total_overdue_amount) },
+            { label: t.todaysScheduled, value: formatINR(data.today_scheduled_collection) },
+          ],
+        ];
+        const rows = detailsList[selectedCardIdx] ?? [];
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+            onClick={() => setSelectedCardIdx(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">{card.title}</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-2xl font-bold text-[#5b21b6]">{card.value}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${card.badgeTone}`}>
+                      {card.badge}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCardIdx(null)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="mt-4 space-y-2.5">
+                {rows.map((r) => (
+                  <div
+                    key={r.label}
+                    className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-sm"
+                  >
+                    <span className="text-slate-600">{r.label}</span>
+                    <span className="font-bold text-slate-900">{r.value}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCardIdx(null)}
+                  className="rounded-xl bg-[#5b21b6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6d28d9]"
+                >
+                  {lang === "ta" ? "மூடு" : "Close"}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
