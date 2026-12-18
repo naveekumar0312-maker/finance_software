@@ -1,0 +1,16 @@
+[Unit]
+Description=FinanceBook 100 FastAPI Backend
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/financebook100/backend
+EnvironmentFile=/var/www/financebook100/backend/.env
+# Single worker ensures serialized SQLite writes without lock contention
+ExecStart=/var/www/financebook100/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
