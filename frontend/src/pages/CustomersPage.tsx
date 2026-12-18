@@ -845,9 +845,27 @@ export function CustomersPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">
-                      No. of Days
-                    </label>
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label className="text-xs font-medium text-slate-700">
+                        No. of Days
+                      </label>
+                      <div className="flex gap-1">
+                        {["60", "100"].map((d) => (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() => setForm({ ...form, duration_days: d })}
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                              form.duration_days === d
+                                ? "bg-[#5b21b6] text-white"
+                                : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                            }`}
+                          >
+                            {d}D
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <input
                       type="number"
                       min="1"

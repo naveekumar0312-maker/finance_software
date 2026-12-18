@@ -137,7 +137,7 @@ def export_report(
                     ("நிகர வழங்கல்" if is_ta else "Net Disbursed", f"Rs. {loan.net_disbursement:,.2f}"),
                     ("வழங்கிய தேதி" if is_ta else "Disbursement Date", loan.disbursement_date.strftime("%d %b %Y")),
                     ("வசூல் தொடக்க தேதி" if is_ta else "Collection Start Date", loan.first_collection_date.strftime("%d %b %Y")),
-                    ("முடிவு தேதி (100-வது நாள்)" if is_ta else "End Date (100th Day)", loan.maturity_date.strftime("%d %b %Y")),
+                    (f"முடிவு தேதி ({loan.duration_days}-வது நாள்)" if is_ta else f"End Date ({loan.duration_days}th Day)", loan.maturity_date.strftime("%d %b %Y")),
                     ("தினசரி தவணை" if is_ta else "Daily Installment", f"Rs. {loan.daily_installment:,.2f}"),
                     ("மொத்த செலுத்தியது" if is_ta else "Total Paid", f"Rs. {Decimal(paid):,.2f}"),
                     ("மீதி நிலுவை" if is_ta else "Remaining Balance", f"Rs. {remaining:,.2f}"),

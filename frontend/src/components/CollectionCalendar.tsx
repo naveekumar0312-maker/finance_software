@@ -4,6 +4,7 @@ import type { LoanInstallment } from "@/types";
 
 interface CollectionCalendarProps {
   loanCode: string;
+  durationDays?: number;
   installments: LoanInstallment[];
   onSelectInstallment: (inst: LoanInstallment) => void;
   onMonthChange?: (monthKey: string, label: string) => void;
@@ -13,6 +14,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function CollectionCalendar({
   loanCode,
+  durationDays = 100,
   installments,
   onSelectInstallment,
   onMonthChange,
@@ -72,7 +74,7 @@ export function CollectionCalendar({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            100-Day Collection Calendar — {loanCode}
+            {durationDays}-Day Collection Calendar — {loanCode}
           </h2>
           <p className="text-xs text-slate-500">
             Tap any highlighted date to enter amount &amp; mark Paid / Unpaid

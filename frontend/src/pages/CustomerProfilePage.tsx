@@ -481,6 +481,7 @@ export function CustomerProfilePage() {
       {scheduleLoan && schedule && (
         <CollectionCalendar
           loanCode={scheduleLoan.loan_code}
+          durationDays={schedule?.length || 100}
           installments={schedule}
           onMonthChange={(key, label) => {
             setActiveMonthKey(key);
