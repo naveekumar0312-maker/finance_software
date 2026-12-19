@@ -293,8 +293,35 @@ def update_loan_dates(
         .order_by(LoanInstallment.installment_number.asc())
         .all()
     )
+    total = Decimal(loan.approved_amount).quantize(TWO_PLACES)
+    base_inst = (total / Decimal(count)).quantize(TWO_PLACES, rounding=ROUND_DOWN)
+    final_inst = (total - base_inst * Decimal(count - 1)).quantize(TWO_PLACES)
+
     for inst in installments:
-        inst.due_date = loan.first_collection_date + timedelta(days=inst.installment_number - 1)
+        if inst.installment_number > count and inst.amount_paid == 0:
+            db.delete(inst)
+        else:
+            inst.due_date = loan.first_collection_date + timedelta(days=(inst.installment_number - 1) * step_days)
+            if inst.amount_paid == 0 and inst.status != "SKIPPED":
+                due_amt = final_inst if inst.installment_number == count else base_inst
+                inst.due_amount = due_amt
+                inst.remaining_due = due_amt
+
+    existing_nums = {inst.installment_number for inst in installments if inst.installment_number <= count}
+    for i in range(1, count + 1):
+        if i not in existing_nums:
+            due_amt = final_inst if i == count else base_inst
+            db.add(
+                LoanInstallment(
+                    loan_id=loan.id,
+                    installment_number=i,
+                    due_date=loan.first_collection_date + timedelta(days=(i - 1) * step_days),
+                    due_amount=due_amt,
+                    amount_paid=Decimal("0.00"),
+                    remaining_due=due_amt,
+                    status="PENDING",
+                )
+            )
 
     record_audit_log(
         db,
