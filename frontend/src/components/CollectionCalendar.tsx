@@ -69,12 +69,22 @@ export function CollectionCalendar({
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 
+  const isWeekly =
+    installments.length > 1 &&
+    (() => {
+      const d1 = new Date(installments[0].due_date).getTime();
+      const d2 = new Date(installments[1].due_date).getTime();
+      return Math.round((d2 - d1) / 86_400_000) >= 6;
+    })();
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            {durationDays}-Day Collection Calendar — {loanCode}
+            {isWeekly
+              ? `${durationDays}-Week Collection Calendar — ${loanCode}`
+              : `${durationDays}-Day Collection Calendar — ${loanCode}`}
           </h2>
           <p className="text-xs text-slate-500">
             Tap any highlighted date to enter amount &amp; mark Paid / Unpaid
@@ -160,7 +170,14 @@ export function CollectionCalendar({
               }`}
             >
               <div className="flex items-center justify-between gap-0.5">
-                <span className="text-[11px] sm:text-xs font-bold">{day}</span>
+                <span className="text-[11px] sm:text-xs font-bold">
+                  {day}
+                  {isWeekly && (
+                    <span className="ml-1 text-[9px] font-semibold text-purple-700">
+                      W{inst.installment_number}
+                    </span>
+                  )}
+                </span>
                 <span
                   className={`flex h-3 w-3 sm:h-4 sm:w-4 shrink-0 items-center justify-center rounded border ${
                     isPaid
