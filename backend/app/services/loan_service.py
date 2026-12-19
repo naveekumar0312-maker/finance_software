@@ -263,13 +263,29 @@ def update_loan_dates(
     elif payload.disbursement_date:
         loan.first_collection_date = payload.disbursement_date + timedelta(days=1)
 
+    if payload.approved_amount is not None:
+        loan.approved_amount = _q(payload.approved_amount)
+        loan.total_repayment = loan.approved_amount
+    if payload.advance_interest is not None:
+        loan.advance_interest = _q(payload.advance_interest)
+    loan.net_disbursement = _q(loan.approved_amount - loan.advance_interest)
+
+    if payload.duration_days is not None:
+        loan.duration_days = payload.duration_days
+    if payload.frequency is not None:
+        loan.frequency = payload.frequency
+
+    step_days = 7 if (getattr(loan, "frequency", None) or "DAILY").upper() == "WEEKLY" else 1
+    count = max(1, int(loan.duration_days or DURATION_DAYS))
+    loan.daily_installment = (loan.approved_amount / Decimal(count)).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+
     if loan.first_collection_date < loan.disbursement_date:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="First collection date cannot be before disbursement date",
         )
 
-    loan.maturity_date = loan.first_collection_date + timedelta(days=loan.duration_days - 1)
+    loan.maturity_date = loan.first_collection_date + timedelta(days=(count - 1) * step_days)
 
     installments = (
         db.query(LoanInstallment)

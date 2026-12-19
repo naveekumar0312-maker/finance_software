@@ -185,6 +185,10 @@ export function CustomersPage() {
             body: JSON.stringify({
               disbursement_date: payload.disbursement_date,
               first_collection_date: payload.first_collection_date || null,
+              approved_amount: Number(payload.requested_loan_amount) > 0 ? Number(payload.requested_loan_amount).toFixed(2) : null,
+              advance_interest: payload.advance_interest !== "" ? Number(payload.advance_interest).toFixed(2) : null,
+              duration_days: Number(payload.duration_days) || null,
+              frequency: payload.frequency || null,
             }),
           });
         }

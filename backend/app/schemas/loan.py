@@ -31,6 +31,10 @@ class LoanCreate(BaseModel):
 class LoanUpdate(BaseModel):
     disbursement_date: date | None = None
     first_collection_date: date | None = None
+    approved_amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
+    advance_interest: Decimal | None = Field(default=None, ge=0, decimal_places=2)
+    duration_days: int | None = Field(default=None, ge=1, le=365)
+    frequency: str | None = Field(default=None, pattern="^(DAILY|WEEKLY)$")
 
 
 class LoanInstallmentResponse(BaseModel):
