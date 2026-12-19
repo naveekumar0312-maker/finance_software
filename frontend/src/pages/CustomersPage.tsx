@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit2, Eye, Plus, Search, Trash2, UserCheck, UserX } from "lucide-react";
 import { apiFetch, ApiError } from "@/api/client";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Customer, CustomerListResponse, Loan, OverdueCustomerRow } from "@/types";
 import { formatINR } from "@/utils/format";
@@ -525,32 +526,32 @@ export function CustomersPage() {
                   <label className="mb-1 block text-xs font-medium text-slate-700">
                     {isTa ? "பாலினம்" : "Gender"}
                   </label>
-                  <select
+                  <CustomSelect
                     value={form.gender}
-                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
-                    <option value="">{isTa ? "தேர்ந்தெடுக்கவும்" : "Select Gender"}</option>
-                    <option value="Male">{isTa ? "ஆண்" : "Male"}</option>
-                    <option value="Female">{isTa ? "பெண்" : "Female"}</option>
-                    <option value="Other">{isTa ? "மற்றவை" : "Other"}</option>
-                  </select>
+                    onChange={(val) => setForm({ ...form, gender: val })}
+                    placeholder={isTa ? "தேர்ந்தெடுக்கவும்" : "Select Gender"}
+                    options={[
+                      { value: "Male", label: isTa ? "ஆண்" : "Male" },
+                      { value: "Female", label: isTa ? "பெண்" : "Female" },
+                      { value: "Other", label: isTa ? "மற்றவை" : "Other" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">
                     {isTa ? "திருமண நிலை" : "Marital Status"}
                   </label>
-                  <select
+                  <CustomSelect
                     value={form.marital_status}
-                    onChange={(e) => setForm({ ...form, marital_status: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
-                    <option value="">{isTa ? "தேர்ந்தெடுக்கவும்" : "Select Status"}</option>
-                    <option value="Single">{isTa ? "திருமணமாகாதவர்" : "Single"}</option>
-                    <option value="Married">{isTa ? "திருமணமானவர்" : "Married"}</option>
-                    <option value="Widowed">{isTa ? "விதவை" : "Widowed"}</option>
-                    <option value="Divorced">{isTa ? "விவாகரத்தானவர்" : "Divorced"}</option>
-                  </select>
+                    onChange={(val) => setForm({ ...form, marital_status: val })}
+                    placeholder={isTa ? "தேர்ந்தெடுக்கவும்" : "Select Status"}
+                    options={[
+                      { value: "Single", label: isTa ? "திருமணமாகாதவர்" : "Single" },
+                      { value: "Married", label: isTa ? "திருமணமானவர்" : "Married" },
+                      { value: "Widowed", label: isTa ? "விதவை" : "Widowed" },
+                      { value: "Divorced", label: isTa ? "விவாகரத்தானவர்" : "Divorced" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">
