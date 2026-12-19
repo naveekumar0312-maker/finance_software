@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Edit2, Eye, Plus, Search, Trash2, UserCheck, UserX } from "lucide-react";
+import { CheckCircle2, Edit2, Eye, Plus, Search, Trash2, UserCheck, UserX } from "lucide-react";
 import { apiFetch, ApiError } from "@/api/client";
 import { CustomSelect } from "@/components/CustomSelect";
 import { useLanguage } from "@/context/LanguageContext";
@@ -73,6 +73,7 @@ export function CustomersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("active");
   const [modalOpen, setModalOpen] = useState(false);
+  const [changesCompleteOpen, setChangesCompleteOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [form, setForm] = useState<CustomerFormState>(emptyForm);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
@@ -218,6 +219,7 @@ export function CustomersPage() {
       queryClient.invalidateQueries({ queryKey: ["collections"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       setModalOpen(false);
+      setChangesCompleteOpen(true);
       setEditingCustomer(null);
       setForm(emptyForm);
       setPhotoFile(null);
@@ -1008,6 +1010,38 @@ export function CustomersPage() {
                 <iframe src={previewDoc.url} title={previewDoc.label} className="h-full w-full" />
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Changes Complete Popup */}
+      {changesCompleteOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setChangesCompleteOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+              <CheckCircle2 className="h-7 w-7" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">
+              {isTa ? "மாற்றங்கள் முடிந்தது" : "Changes Complete"}
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              {isTa
+                ? "வாடிக்கையாளர் விவரங்கள் வெற்றிகரமாக சேமிக்கப்பட்டன."
+                : "Customer details have been saved successfully."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setChangesCompleteOpen(false)}
+              className="mt-5 w-full rounded-xl bg-[#5b21b6] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#6d28d9]"
+            >
+              {isTa ? "சரி" : "OK"}
+            </button>
           </div>
         </div>
       )}
