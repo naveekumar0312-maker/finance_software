@@ -299,6 +299,23 @@ export function CustomersPage() {
       bank_name: "",
       reference_number: "",
     });
+    apiFetch<{ items: Loan[] }>(`/api/loans?customer_id=${c.id}&limit=1`)
+      .then((res) => {
+        if (res.items.length > 0) {
+          const loan = res.items[0];
+          setForm((prev) => ({
+            ...prev,
+            requested_loan_amount: String(loan.approved_amount ?? prev.requested_loan_amount),
+            advance_interest: String(loan.advance_interest ?? prev.advance_interest),
+            disbursement_date: loan.disbursement_date || prev.disbursement_date,
+            first_collection_date: loan.first_collection_date || prev.first_collection_date,
+            duration_days: String(loan.duration_days ?? 100),
+            frequency: ((loan as { frequency?: string }).frequency === "WEEKLY" ? "WEEKLY" : "DAILY"),
+            disbursement_method: loan.disbursement_method || prev.disbursement_method,
+          }));
+        }
+      })
+      .catch(() => {});
     setPhotoFile(null);
     setAadhaarFile(null);
     setPanFile(null);
