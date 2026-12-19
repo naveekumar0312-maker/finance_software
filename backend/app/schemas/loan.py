@@ -10,7 +10,8 @@ class LoanCreate(BaseModel):
     advance_interest: Decimal = Field(..., ge=0, decimal_places=2)
     disbursement_date: date
     first_collection_date: date | None = None
-    duration_days: int = Field(default=100, ge=1, le=100)
+    duration_days: int = Field(default=100, ge=1, le=365)
+    frequency: str = Field(default="DAILY", pattern="^(DAILY|WEEKLY)$")
     disbursement_method: str = Field(..., min_length=2, max_length=30)
     bank_name: str | None = Field(default=None, max_length=100)
     reference_number: str | None = Field(default=None, max_length=100)
@@ -57,6 +58,7 @@ class LoanResponse(BaseModel):
     total_repayment: Decimal
     daily_installment: Decimal
     duration_days: int
+    frequency: str = "DAILY"
     disbursement_date: date
     first_collection_date: date
     maturity_date: date

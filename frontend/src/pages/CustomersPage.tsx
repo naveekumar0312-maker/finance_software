@@ -29,6 +29,7 @@ interface CustomerFormState {
   disbursement_date: string;
   first_collection_date: string;
   duration_days: string;
+  frequency: "DAILY" | "WEEKLY";
   disbursement_method: string;
   bank_name: string;
   reference_number: string;
@@ -59,6 +60,7 @@ const emptyForm: CustomerFormState = {
   disbursement_date: todayStr(),
   first_collection_date: tomorrowStr(),
   duration_days: "100",
+  frequency: "DAILY",
   disbursement_method: "Cash",
   bank_name: "",
   reference_number: "",
@@ -195,6 +197,8 @@ export function CustomersPage() {
             advance_interest: Number(payload.advance_interest || 0).toFixed(2),
             disbursement_date: payload.disbursement_date,
             first_collection_date: payload.first_collection_date || null,
+            duration_days: Number(payload.duration_days) || 100,
+            frequency: payload.frequency || "DAILY",
             disbursement_method: payload.disbursement_method,
             bank_name: payload.bank_name || null,
             reference_number: payload.reference_number || null,
@@ -284,6 +288,7 @@ export function CustomersPage() {
       disbursement_date: todayStr(),
       first_collection_date: tomorrowStr(),
       duration_days: "100",
+      frequency: "DAILY",
       disbursement_method: "Cash",
       bank_name: "",
       reference_number: "",
@@ -887,21 +892,27 @@ export function CustomersPage() {
                   <div>
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <label className="text-xs font-medium text-slate-700">
-                        No. of Days
+                        {form.frequency === "WEEKLY" ? "No. of Weeks" : "No. of Days"}
                       </label>
                       <div className="flex gap-1">
-                        {["60", "100"].map((d) => (
+                        {[
+                          { label: "60D", days: "60", freq: "DAILY" as const },
+                          { label: "100D", days: "100", freq: "DAILY" as const },
+                          { label: "10W", days: "10", freq: "WEEKLY" as const },
+                        ].map((p) => (
                           <button
-                            key={d}
+                            key={p.label}
                             type="button"
-                            onClick={() => setForm({ ...form, duration_days: d })}
+                            onClick={() =>
+                              setForm({ ...form, duration_days: p.days, frequency: p.freq })
+                            }
                             className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                              form.duration_days === d
+                              form.duration_days === p.days && form.frequency === p.freq
                                 ? "bg-[#5b21b6] text-white"
                                 : "bg-slate-200 text-slate-700 hover:bg-slate-300"
                             }`}
                           >
-                            {d}D
+                            {p.label}
                           </button>
                         ))}
                       </div>

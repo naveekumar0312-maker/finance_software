@@ -24,7 +24,7 @@ class Loan(Base):
         CheckConstraint("advance_interest >= 0", name="advance_interest_non_negative"),
         CheckConstraint("advance_interest < approved_amount", name="advance_interest_lt_approved"),
         CheckConstraint("net_disbursement > 0", name="net_disbursement_positive"),
-        CheckConstraint("duration_days = 100", name="duration_fixed_100"),
+        CheckConstraint("duration_days > 0", name="duration_positive"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -40,6 +40,7 @@ class Loan(Base):
     daily_installment: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
 
     duration_days: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
+    frequency: Mapped[str] = mapped_column(String(16), default="DAILY", nullable=False)
     disbursement_date: Mapped[date] = mapped_column(Date, nullable=False)
     first_collection_date: Mapped[date] = mapped_column(Date, nullable=False)
     maturity_date: Mapped[date] = mapped_column(Date, nullable=False)

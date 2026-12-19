@@ -82,14 +82,17 @@ def _generate_100_installments(db: Session, loan: Loan) -> None:
             detail="Installments already generated for this loan",
         )
 
-    _, _, base_daily, final_installment = calculate_loan_terms(
-        loan.approved_amount, loan.advance_interest
-    )
+    count = max(1, int(loan.duration_days or DURATION_DAYS))
+    freq = (getattr(loan, "frequency", None) or "DAILY").upper()
+    step_days = 7 if freq == "WEEKLY" else 1
+    total = Decimal(loan.approved_amount).quantize(Decimal("0.01"))
+    base_inst = (total / Decimal(count)).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    final_inst = (total - base_inst * Decimal(count - 1)).quantize(Decimal("0.01"))
 
     installments: list[LoanInstallment] = []
-    for i in range(1, DURATION_DAYS + 1):
-        due_date = loan.first_collection_date + timedelta(days=i - 1)
-        due_amt = final_installment if i == DURATION_DAYS else base_daily
+    for i in range(1, count + 1):
+        due_date = loan.first_collection_date + timedelta(days=(i - 1) * step_days)
+        due_amt = final_inst if i == count else base_inst
         installments.append(
             LoanInstallment(
                 loan_id=loan.id,
