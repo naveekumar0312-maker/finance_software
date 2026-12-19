@@ -175,10 +175,16 @@ export function CollectionCalendar({
                   {isPaid && <Check className="h-3 w-3" />}
                 </span>
               </div>
-              {!isPaid && (
-                <span className="text-[10px] font-medium text-red-600 truncate">
-                  Not Paid
+              {isSkipped ? (
+                <span className="text-[10px] font-medium text-slate-600 truncate">
+                  Skipped
                 </span>
+              ) : (
+                !isPaid && (
+                  <span className="text-[10px] font-medium text-red-600 truncate">
+                    Not Paid
+                  </span>
+                )
               )}
             </button>
           );
