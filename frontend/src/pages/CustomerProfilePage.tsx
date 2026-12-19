@@ -172,6 +172,25 @@ export function CustomerProfilePage() {
     },
   });
 
+  const skipMutation = useMutation({
+    mutationFn: ({ loanId, date }: { loanId: number; date: string }) =>
+      apiFetch<{ status: string }>(
+        `/api/loans/${loanId}/installments/skip?due_date=${date}`,
+        { method: "POST" }
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers", id] });
+      queryClient.invalidateQueries({ queryKey: ["loan-schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+      queryClient.invalidateQueries({ queryKey: ["loans"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      setCollectLoan(null);
+    },
+    onError: (err) => {
+      setPayError(err instanceof ApiError ? err.message : "Failed to skip day");
+    },
+  });
+
   const reverseMutation = useMutation({
     mutationFn: ({ paymentId, reason }: { paymentId: number; reason: string }) =>
       apiFetch<PaymentResponse>(`/api/payments/${paymentId}/reverse`, {
@@ -704,10 +723,18 @@ export function CustomerProfilePage() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
+                  onClick={() => skipMutation.mutate({ loanId: collectLoan.id, date: paymentDate })}
+                  disabled={skipMutation.isPending}
+                  className="mr-auto rounded-lg bg-slate-600 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+                >
+                  {skipMutation.isPending ? "Skipping..." : isTa ? "தவிர் (₹0.00)" : "Skip (₹0.00)"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setCollectLoan(null)}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
                 >
-                  Cancel
+                  {isTa ? "ரத்து" : "Cancel"}
                 </button>
                 <button
                   type="submit"

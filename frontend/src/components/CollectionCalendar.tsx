@@ -138,8 +138,9 @@ export function CollectionCalendar({
 
           const isPaid = inst.status === "PAID";
           const isPartial = inst.status === "PARTIAL";
+          const isSkipped = inst.status === "SKIPPED";
           const todayIso = new Date().toISOString().slice(0, 10);
-          const isOverdueOrUnpaid = !isPaid && !isPartial && inst.due_date <= todayIso;
+          const isOverdueOrUnpaid = !isPaid && !isPartial && !isSkipped && inst.due_date <= todayIso;
 
           return (
             <button
@@ -149,11 +150,13 @@ export function CollectionCalendar({
               className={`flex h-14 sm:h-20 flex-col justify-between rounded-lg sm:rounded-xl border p-1 sm:p-2 text-left transition-all cursor-pointer ${
                 isPaid
                   ? "border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-500"
-                  : isPartial
-                    ? "border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500"
-                    : isOverdueOrUnpaid
-                      ? "border-red-300 bg-red-50 text-red-800 hover:border-red-500"
-                      : "border-red-200 bg-red-50/40 text-red-700 hover:border-red-400"
+                  : isSkipped
+                    ? "border-slate-300 bg-slate-100 text-slate-600 hover:border-slate-400"
+                    : isPartial
+                      ? "border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500"
+                      : isOverdueOrUnpaid
+                        ? "border-red-300 bg-red-50 text-red-800 hover:border-red-500"
+                        : "border-red-200 bg-red-50/40 text-red-700 hover:border-red-400"
               }`}
             >
               <div className="flex items-center justify-between gap-0.5">
@@ -162,9 +165,11 @@ export function CollectionCalendar({
                   className={`flex h-3 w-3 sm:h-4 sm:w-4 shrink-0 items-center justify-center rounded border ${
                     isPaid
                       ? "border-emerald-600 bg-emerald-600 text-white"
-                      : isPartial
-                        ? "border-amber-500 bg-amber-400 text-white"
-                        : "border-red-400 bg-white"
+                      : isSkipped
+                        ? "border-slate-400 bg-slate-400 text-white"
+                        : isPartial
+                          ? "border-amber-500 bg-amber-400 text-white"
+                          : "border-red-400 bg-white"
                   }`}
                 >
                   {isPaid && <Check className="h-3 w-3" />}

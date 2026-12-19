@@ -112,6 +112,43 @@ def post_unpay_installment(
     )
 
 
+@router.post(
+    "/api/loans/{loan_id}/installments/skip",
+    dependencies=[Depends(require_csrf)],
+)
+def post_skip_installment(
+    loan_id: int,
+    due_date: date = Query(...),
+    _owner: Owner = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+) -> dict:
+    from decimal import Decimal
+    from fastapi import HTTPException, status
+    from app.models.loan import LoanInstallment
+
+    inst = (
+        db.query(LoanInstallment)
+        .filter(LoanInstallment.loan_id == loan_id, LoanInstallment.due_date == due_date)
+        .first()
+    )
+    if not inst:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Installment not found for this date",
+        )
+    inst.status = "SKIPPED"
+    inst.remaining_due = Decimal("0.00")
+    db.commit()
+    db.refresh(inst)
+    return {
+        "id": inst.id,
+        "loan_id": inst.loan_id,
+        "due_date": inst.due_date.isoformat(),
+        "status": inst.status,
+        "remaining_due": str(inst.remaining_due),
+    }
+
+
 @router.get("/api/overdue", response_model=list[OverdueCustomerRow])
 def get_overdue_list(
     as_of_date: date | None = Query(default=None),
