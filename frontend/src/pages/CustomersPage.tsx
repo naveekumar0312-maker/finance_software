@@ -836,19 +836,11 @@ export function CustomersPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={form.create_loan}
-                  onChange={(e) =>
-                    setForm({ ...form, create_loan: e.target.checked })
-                  }
-                  className="rounded border-slate-300"
-                />
-                Create &amp; Activate 100-Day Loan Now
-              </label>
+              <h3 className="pt-2 text-xs font-bold uppercase tracking-wide text-[#5b21b6]">
+                {isTa ? "கடன் விவரங்கள்" : "Loan Details"}
+              </h3>
 
-              {form.create_loan && (
+              {(true) && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-slate-700">
