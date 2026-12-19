@@ -14,6 +14,8 @@ class Customer(Base):
     owner_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("owners.id"), nullable=True, index=True)
     customer_code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
     full_name: Mapped[str] = mapped_column(String(150), nullable=False, index=True)
+    gender: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    marital_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
     mobile_number: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     alternate_mobile: Mapped[str | None] = mapped_column(String(20), nullable=True)
     address: Mapped[str] = mapped_column(Text, nullable=False)

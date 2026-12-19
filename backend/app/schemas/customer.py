@@ -9,6 +9,8 @@ MOBILE_RE = re.compile(r"^[0-9+\-\s]{7,20}$")
 
 class CustomerCreate(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=150)
+    gender: str | None = Field(default=None, max_length=20)
+    marital_status: str | None = Field(default=None, max_length=30)
     mobile_number: str = Field(..., min_length=7, max_length=20)
     alternate_mobile: str | None = Field(default=None, max_length=20)
     address: str = Field(..., min_length=3, max_length=500)
@@ -32,6 +34,8 @@ class CustomerCreate(BaseModel):
 
 class CustomerUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    gender: str | None = Field(default=None, max_length=20)
+    marital_status: str | None = Field(default=None, max_length=30)
     mobile_number: str | None = Field(default=None, min_length=7, max_length=20)
     alternate_mobile: str | None = Field(default=None, max_length=20)
     address: str | None = Field(default=None, min_length=3, max_length=500)
@@ -58,6 +62,8 @@ class CustomerResponse(BaseModel):
     id: int
     customer_code: str
     full_name: str
+    gender: str | None = None
+    marital_status: str | None = None
     mobile_number: str
     alternate_mobile: str | None
     address: str

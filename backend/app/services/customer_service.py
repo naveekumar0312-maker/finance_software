@@ -65,6 +65,8 @@ def create_customer(
         owner_id=owner_id,
         customer_code=_generate_customer_code(db),
         full_name=payload.full_name.strip(),
+        gender=payload.gender.strip() if payload.gender else None,
+        marital_status=payload.marital_status.strip() if payload.marital_status else None,
         mobile_number=payload.mobile_number.strip(),
         alternate_mobile=payload.alternate_mobile,
         address=payload.address.strip(),

@@ -15,6 +15,8 @@ interface FamilyMember {
 
 interface CustomerFormState {
   full_name: string;
+  gender: string;
+  marital_status: string;
   mobile_number: string;
   alternate_mobile: string;
   address: string;
@@ -43,6 +45,8 @@ function addDays(isoDate: string, days: number): string {
 
 const emptyForm: CustomerFormState = {
   full_name: "",
+  gender: "",
+  marital_status: "",
   mobile_number: "",
   alternate_mobile: "",
   address: "",
@@ -102,6 +106,8 @@ export function CustomersPage() {
     mutationFn: async (payload: CustomerFormState) => {
       const body = {
         full_name: payload.full_name,
+        gender: payload.gender || null,
+        marital_status: payload.marital_status || null,
         mobile_number: payload.mobile_number,
         alternate_mobile: payload.alternate_mobile || null,
         address: payload.address,
@@ -264,6 +270,8 @@ export function CustomersPage() {
     setFamilyMembers(parsedMembers);
     setForm({
       full_name: c.full_name,
+      gender: c.gender ?? "",
+      marital_status: c.marital_status ?? "",
       mobile_number: c.mobile_number,
       alternate_mobile: c.alternate_mobile ?? "",
       address: c.address,
@@ -512,6 +520,37 @@ export function CustomersPage() {
                     onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    {isTa ? "பாலினம்" : "Gender"}
+                  </label>
+                  <select
+                    value={form.gender}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    <option value="">{isTa ? "தேர்ந்தெடுக்கவும்" : "Select Gender"}</option>
+                    <option value="Male">{isTa ? "ஆண்" : "Male"}</option>
+                    <option value="Female">{isTa ? "பெண்" : "Female"}</option>
+                    <option value="Other">{isTa ? "மற்றவை" : "Other"}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    {isTa ? "திருமண நிலை" : "Marital Status"}
+                  </label>
+                  <select
+                    value={form.marital_status}
+                    onChange={(e) => setForm({ ...form, marital_status: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    <option value="">{isTa ? "தேர்ந்தெடுக்கவும்" : "Select Status"}</option>
+                    <option value="Single">{isTa ? "திருமணமாகாதவர்" : "Single"}</option>
+                    <option value="Married">{isTa ? "திருமணமானவர்" : "Married"}</option>
+                    <option value="Widowed">{isTa ? "விதவை" : "Widowed"}</option>
+                    <option value="Divorced">{isTa ? "விவாகரத்தானவர்" : "Divorced"}</option>
+                  </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">

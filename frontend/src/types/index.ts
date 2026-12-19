@@ -11,6 +11,8 @@ export interface Customer {
   id: number;
   customer_code: string;
   full_name: string;
+  gender?: string | null;
+  marital_status?: string | null;
   mobile_number: string;
   alternate_mobile: string | null;
   address: string;
