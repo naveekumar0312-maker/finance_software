@@ -151,15 +151,14 @@ def create_loan(
     db.add(loan)
     db.flush()
 
-    if payload.activate_immediately:
-        loan.status = "ACTIVE"
-        loan.activated_at = datetime.now(timezone.utc)
-        _generate_100_installments(db, loan)
+    loan.status = "ACTIVE"
+    loan.activated_at = datetime.now(timezone.utc)
+    _generate_100_installments(db, loan)
 
     record_audit_log(
         db,
         owner_id=owner_id,
-        action="LOAN_CREATED" + ("_AND_ACTIVATED" if payload.activate_immediately else ""),
+        action="LOAN_CREATED_AND_ACTIVATED",
         entity_type="loan",
         entity_id=str(loan.id),
         details=f"Loan {loan.loan_code} for {customer.customer_code}: approved={loan.approved_amount}, advance_interest={loan.advance_interest}",
