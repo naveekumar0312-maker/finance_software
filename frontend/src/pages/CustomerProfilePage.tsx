@@ -105,8 +105,12 @@ export function CustomerProfilePage() {
   });
 
   useEffect(() => {
+    setScheduleLoan(null);
+  }, [id]);
+
+  useEffect(() => {
     const allLoans = [...(data?.active_loans ?? []), ...(data?.closed_loans ?? [])];
-    if (allLoans.length && !scheduleLoan) {
+    if (allLoans.length && (!scheduleLoan || !allLoans.some((l) => l.id === scheduleLoan.id))) {
       setScheduleLoan(allLoans[0]);
     }
   }, [data, scheduleLoan]);
