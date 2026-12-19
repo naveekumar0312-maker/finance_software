@@ -101,6 +101,18 @@ export function CustomersPage() {
     queryFn: () => apiFetch<OverdueCustomerRow[]>("/api/overdue"),
   });
 
+  const { data: loansList } = useQuery<{ items: (Loan & { frequency?: string })[] }>({
+    queryKey: ["loans", "customers-plan"],
+    queryFn: () => apiFetch<{ items: (Loan & { frequency?: string })[] }>("/api/loans?limit=200"),
+  });
+
+  const loanByCustomer = new Map<number, Loan & { frequency?: string }>();
+  loansList?.items.forEach((l) => {
+    if (!loanByCustomer.has(l.customer_id)) {
+      loanByCustomer.set(l.customer_id, l);
+    }
+  });
+
   const overdueByCustomer = new Map<number, OverdueCustomerRow>();
   for (const row of overdueList ?? []) {
     overdueByCustomer.set(row.customer_id, row);
@@ -415,6 +427,7 @@ export function CustomersPage() {
                   <th className="px-4 py-3">{isTa ? "பெயர்" : "Name"}</th>
                   <th className="px-4 py-3">{isTa ? "கைபேசி" : "Mobile"}</th>
                   <th className="px-4 py-3">{isTa ? "ஊர்" : "City"}</th>
+                  <th className="px-4 py-3">{isTa ? "திட்டம்" : "Plan"}</th>
                   <th className="px-4 py-3">{isTa ? "தாமதம் / நிலுவை" : "Overdue / Pending"}</th>
                   <th className="px-4 py-3">{isTa ? "நிலை" : "Status"}</th>
                   <th className="px-4 py-3 text-right">{isTa ? "செயல்கள்" : "Actions"}</th>
@@ -433,6 +446,20 @@ export function CustomersPage() {
                     <td className="px-4 py-3 font-medium text-slate-900">{c.full_name}</td>
                     <td className="px-4 py-3 text-slate-600">{c.mobile_number}</td>
                     <td className="px-4 py-3 text-slate-600">{c.city}</td>
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const ln = loanByCustomer.get(c.id);
+                        if (!ln) return <span className="text-slate-400">—</span>;
+                        const isW = ln.frequency === "WEEKLY";
+                        return (
+                          <span className="inline-flex rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-[#5b21b6]">
+                            {isW
+                              ? isTa ? `${ln.duration_days} வாரங்கள்` : `${ln.duration_days} Weeks`
+                              : isTa ? `${ln.duration_days} நாட்கள்` : `${ln.duration_days} Days`}
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td className="px-4 py-3">
                       {overdueByCustomer.has(c.id) ? (
                         <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
