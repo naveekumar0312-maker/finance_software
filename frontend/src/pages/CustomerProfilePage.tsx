@@ -587,10 +587,11 @@ export function CustomerProfilePage() {
                   No payments recorded in {activeMonthLabel || "this month"}.
                 </p>
               ) : (
-                <div className="space-y-2.5">
+                <div className="flex flex-col gap-2.5">
                   {monthScheduleEvents.map((inst) => (
                     <div
                       key={`inst-${inst.id}`}
+                      style={{ order: Number(inst.due_date.replace(/-/g, "")) }}
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
                         inst.status === "PAID"
                           ? "border-emerald-200 bg-emerald-50/40"
@@ -667,6 +668,7 @@ export function CustomerProfilePage() {
                   {monthPayments.map((p) => (
                     <div
                       key={p.id}
+                      style={{ order: Number(p.payment_date.replace(/-/g, "")) }}
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
                         p.is_reversed
                           ? "border-red-200 bg-red-50/40"
