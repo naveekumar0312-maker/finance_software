@@ -198,9 +198,12 @@ export function CustomerProfilePage() {
         body: JSON.stringify({ reason }),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["customer-profile", id] });
+      queryClient.invalidateQueries({ queryKey: ["customers", id] });
       queryClient.invalidateQueries({ queryKey: ["loan-payments"] });
       queryClient.invalidateQueries({ queryKey: ["loan-schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+      queryClient.invalidateQueries({ queryKey: ["loans"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 
