@@ -13,6 +13,7 @@ import { OverduePage } from "@/pages/OverduePage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { LedgerPage } from "@/pages/LedgerPage";
 import { ReportsPage } from "@/pages/ReportsPage";
+import { EnquiriesPage } from "@/pages/EnquiriesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { UsersPage } from "@/pages/UsersPage";
 
@@ -57,6 +58,7 @@ export function App() {
             >
               <Route path="/" element={<DashboardPage />} />
               <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/enquiries" element={<EnquiriesPage />} />
               <Route path="/customers/:id" element={<CustomerProfilePage />} />
               <Route path="/loans/new" element={<CreateLoanPage />} />
               <Route path="/loans" element={<LoansPage />} />

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   BarChart3,
+  ClipboardList,
   Languages,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ import { useLanguage } from "@/context/LanguageContext";
 const navItems = [
   { to: "/", labelEn: "Dashboard", labelTa: "டாஷ்போர்டு", icon: LayoutDashboard, end: true },
   { to: "/customers", labelEn: "Customers", labelTa: "வாடிக்கையாளர்கள்", icon: Users },
+  { to: "/enquiries", labelEn: "Enquiries", labelTa: "விசாரணைகள்", icon: ClipboardList },
   { to: "/overdue", labelEn: "Pending & Overdue", labelTa: "நிலுவை & தாமதம்", icon: AlertTriangle },
   { to: "/reports", labelEn: "Reports", labelTa: "அறிக்கைகள்", icon: BarChart3 },
   { to: "/users", labelEn: "Manage Logins", labelTa: "உள்நுழைவுகள்", icon: Shield, superAdminOnly: true },

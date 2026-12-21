@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Edit2, Eye, Plus, Search, Trash2, UserCheck, UserX } from "lucide-react";
 import { apiFetch, ApiError } from "@/api/client";
@@ -69,6 +69,8 @@ const emptyForm: CustomerFormState = {
 export function CustomersPage() {
   const { isTa } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [convertEnquiryId, setConvertEnquiryId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("active");
@@ -232,6 +234,12 @@ export function CustomersPage() {
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       setModalOpen(false);
       setChangesCompleteOpen(true);
+      if (convertEnquiryId) {
+        apiFetch(`/api/enquiries/${convertEnquiryId}/convert`, { method: "PATCH" })
+          .then(() => queryClient.invalidateQueries({ queryKey: ["enquiries"] }))
+          .catch(() => {});
+        setConvertEnquiryId(null);
+      }
       setEditingCustomer(null);
       setForm(emptyForm);
       setPhotoFile(null);
@@ -267,6 +275,24 @@ export function CustomersPage() {
       window.alert(err instanceof ApiError ? err.message : "Failed to delete customer");
     },
   });
+
+  useEffect(() => {
+    const enqId = searchParams.get("convert_enquiry_id");
+    if (enqId) {
+      setConvertEnquiryId(enqId);
+      setEditingCustomer(null);
+      setFamilyMembers([]);
+      setForm({
+        ...emptyForm,
+        full_name: searchParams.get("name") ?? "",
+        mobile_number: searchParams.get("phone") ?? "",
+        address: searchParams.get("address") ?? "",
+        requested_loan_amount: searchParams.get("amount") ?? "100000",
+      });
+      setModalOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const openCreateModal = () => {
     setEditingCustomer(null);
