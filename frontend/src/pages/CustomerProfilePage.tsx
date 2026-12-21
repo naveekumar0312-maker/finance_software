@@ -559,7 +559,7 @@ export function CustomerProfilePage() {
           const monthScheduleEvents = (schedule ?? []).filter((inst) => {
             if (activeMonthKey && !inst.due_date.startsWith(activeMonthKey)) return false;
             if (paidDateSet.has(inst.due_date)) return false;
-            if (inst.status === "SKIPPED" || inst.status === "PARTIAL") return true;
+            if (inst.status === "PAID" || inst.status === "SKIPPED" || inst.status === "PARTIAL") return true;
             if (inst.status === "PENDING" && inst.due_date <= todayIso) return true;
             return false;
           });
@@ -592,11 +592,13 @@ export function CustomerProfilePage() {
                     <div
                       key={`inst-${inst.id}`}
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
-                        inst.status === "SKIPPED"
-                          ? "border-slate-200 bg-slate-50"
-                          : inst.status === "PARTIAL"
-                            ? "border-amber-200 bg-amber-50/40"
-                            : "border-red-200 bg-red-50/40"
+                        inst.status === "PAID"
+                          ? "border-emerald-200 bg-emerald-50/40"
+                          : inst.status === "SKIPPED"
+                            ? "border-slate-200 bg-slate-50"
+                            : inst.status === "PARTIAL"
+                              ? "border-amber-200 bg-amber-50/40"
+                              : "border-red-200 bg-red-50/40"
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -607,11 +609,13 @@ export function CustomerProfilePage() {
                         </div>
                         <div>
                           <p className="text-sm font-semibold text-slate-900">
-                            {inst.status === "SKIPPED"
-                              ? isTa ? "தவிர்க்கப்பட்டது (Skip)" : "Skipped Day"
-                              : inst.status === "PARTIAL"
-                                ? isTa ? "பகுதி கட்டணம்" : "Partial Payment"
-                                : isTa ? "செலுத்தப்படவில்லை" : "Not Paid"}
+                            {inst.status === "PAID"
+                              ? isTa ? "செலுத்தப்பட்டது" : "Paid"
+                              : inst.status === "SKIPPED"
+                                ? isTa ? "தவிர்க்கப்பட்டது (Skip)" : "Skipped Day"
+                                : inst.status === "PARTIAL"
+                                  ? isTa ? "பகுதி கட்டணம்" : "Partial Payment"
+                                  : isTa ? "செலுத்தப்படவில்லை" : "Not Paid"}
                           </p>
                           <p className="font-mono text-xs text-slate-500">
                             #{inst.installment_number}
@@ -621,33 +625,41 @@ export function CustomerProfilePage() {
                       <div className="flex items-center gap-3">
                         <span
                           className={`text-base font-bold ${
-                            inst.status === "SKIPPED"
-                              ? "text-slate-600"
-                              : inst.status === "PARTIAL"
-                                ? "text-amber-700"
-                                : "text-red-600"
+                            inst.status === "PAID"
+                              ? "text-emerald-700"
+                              : inst.status === "SKIPPED"
+                                ? "text-slate-600"
+                                : inst.status === "PARTIAL"
+                                  ? "text-amber-700"
+                                  : "text-red-600"
                           }`}
                         >
-                          {inst.status === "SKIPPED"
-                            ? formatINR(0)
-                            : inst.status === "PARTIAL"
-                              ? formatINR(inst.amount_paid)
-                              : formatINR(inst.remaining_due)}
+                          {inst.status === "PAID"
+                            ? formatINR(inst.amount_paid)
+                            : inst.status === "SKIPPED"
+                              ? formatINR(0)
+                              : inst.status === "PARTIAL"
+                                ? formatINR(inst.amount_paid)
+                                : formatINR(inst.remaining_due)}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            inst.status === "SKIPPED"
-                              ? "bg-slate-200 text-slate-700"
-                              : inst.status === "PARTIAL"
-                                ? "bg-amber-100 text-amber-700"
-                                : "bg-red-100 text-red-700"
+                            inst.status === "PAID"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : inst.status === "SKIPPED"
+                                ? "bg-slate-200 text-slate-700"
+                                : inst.status === "PARTIAL"
+                                  ? "bg-amber-100 text-amber-700"
+                                  : "bg-red-100 text-red-700"
                           }`}
                         >
-                          {inst.status === "SKIPPED"
-                            ? isTa ? "தவிர்க்கப்பட்டது" : "Skipped"
-                            : inst.status === "PARTIAL"
-                              ? isTa ? "பகுதி" : "Partial"
-                              : isTa ? "நிலுவை" : "Not Paid"}
+                          {inst.status === "PAID"
+                            ? isTa ? "செலுத்தப்பட்டது" : "Paid"
+                            : inst.status === "SKIPPED"
+                              ? isTa ? "தவிர்க்கப்பட்டது" : "Skipped"
+                              : inst.status === "PARTIAL"
+                                ? isTa ? "பகுதி" : "Partial"
+                                : isTa ? "நிலுவை" : "Not Paid"}
                         </span>
                       </div>
                     </div>
