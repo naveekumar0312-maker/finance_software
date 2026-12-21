@@ -456,8 +456,14 @@ export function CustomerProfilePage() {
                       <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
                         {l.loan_code}
                       </span>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                        {l.status}
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          customer.is_active
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {customer.is_active ? l.status : isTa ? "செயலற்றது" : "INACTIVE"}
                       </span>
             </div>
                     <span className="text-xs text-slate-500">
