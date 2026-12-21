@@ -514,7 +514,11 @@ export function CustomerProfilePage() {
             setCollectLoan(scheduleLoan);
             setPaymentDate(inst.due_date);
             setAmount(
-              inst.status === "PAID" ? inst.amount_paid : inst.remaining_due
+              inst.status === "PAID"
+                ? inst.amount_paid
+                : inst.status === "SKIPPED"
+                  ? inst.due_amount
+                  : inst.remaining_due
             );
             setIsPaidChecked(true);
             setMethod("Cash");

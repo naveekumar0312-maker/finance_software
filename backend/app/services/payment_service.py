@@ -199,6 +199,13 @@ def unpay_installment_by_date(
             detail="Installment not found for this date",
         )
 
+    if inst.status == "SKIPPED":
+        inst.status = "PENDING"
+        inst.amount_paid = Decimal("0.00")
+        inst.remaining_due = inst.due_amount
+        db.commit()
+        return []
+
     allocs = (
         db.query(PaymentAllocation)
         .join(Payment, PaymentAllocation.payment_id == Payment.id)
@@ -304,6 +311,13 @@ def unpay_installment_by_date(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Installment not found for this date",
         )
+
+    if inst.status == "SKIPPED":
+        inst.status = "PENDING"
+        inst.amount_paid = Decimal("0.00")
+        inst.remaining_due = inst.due_amount
+        db.commit()
+        return []
 
     allocs = (
         db.query(PaymentAllocation)
