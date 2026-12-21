@@ -530,6 +530,16 @@ export function CustomerProfilePage() {
           const monthPayments = activeMonthKey
             ? validPayments.filter((p) => p.payment_date.startsWith(activeMonthKey))
             : validPayments;
+          const paidDateSet = new Set(monthPayments.map((p) => p.payment_date));
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const monthScheduleEvents = (schedule ?? []).filter((inst) => {
+            if (activeMonthKey && !inst.due_date.startsWith(activeMonthKey)) return false;
+            if (paidDateSet.has(inst.due_date)) return false;
+            if (inst.status === "SKIPPED" || inst.status === "PARTIAL") return true;
+            if (inst.status === "PENDING" && inst.due_date <= todayIso) return true;
+            return false;
+          });
+          const totalEntries = monthPayments.length + monthScheduleEvents.length;
           const monthTotal = monthPayments.reduce((sum, p) => sum + Number(p.amount), 0);
 
           return (
@@ -541,19 +551,83 @@ export function CustomerProfilePage() {
                   </h2>
                   <p className="text-xs text-slate-500">
                     {isTa
-                      ? `இந்த மாதத்தில் ${monthPayments.length} பரிவர்த்தனைகள்`
-                      : `${monthPayments.length} transaction${monthPayments.length === 1 ? "" : "s"} in this month`}
+                      ? `இந்த மாதத்தில் ${totalEntries} பதிவுகள்`
+                      : `${totalEntries} entr${totalEntries === 1 ? "y" : "ies"} in this month`}
                   </p>
             </div>
                 <div className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
                   {isTa ? "மாத மொத்தம்" : "Month Total"}: {formatINR(monthTotal)}</div><span className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50">{showPaymentHistory ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</span></button>{showPaymentHistory && (<div className="mt-4 border-t border-slate-100 pt-4">
 
-              {monthPayments.length === 0 ? (
+              {totalEntries === 0 ? (
                 <p className="py-4 text-center text-sm text-slate-500">
                   No payments recorded in {activeMonthLabel || "this month"}.
                 </p>
               ) : (
                 <div className="space-y-2.5">
+                  {monthScheduleEvents.map((inst) => (
+                    <div
+                      key={`inst-${inst.id}`}
+                      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 ${
+                        inst.status === "SKIPPED"
+                          ? "border-slate-200 bg-slate-50"
+                          : inst.status === "PARTIAL"
+                            ? "border-amber-200 bg-amber-50/40"
+                            : "border-red-200 bg-red-50/40"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-lg bg-white px-3 py-1.5 text-center border border-slate-200">
+                          <p className="text-xs font-bold text-slate-900">
+                            {formatDate(inst.due_date)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">
+                            {inst.status === "SKIPPED"
+                              ? isTa ? "தவிர்க்கப்பட்டது (Skip)" : "Skipped Day"
+                              : inst.status === "PARTIAL"
+                                ? isTa ? "பகுதி கட்டணம்" : "Partial Payment"
+                                : isTa ? "செலுத்தப்படவில்லை" : "Not Paid"}
+                          </p>
+                          <p className="font-mono text-xs text-slate-500">
+                            #{inst.installment_number}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`text-base font-bold ${
+                            inst.status === "SKIPPED"
+                              ? "text-slate-600"
+                              : inst.status === "PARTIAL"
+                                ? "text-amber-700"
+                                : "text-red-600"
+                          }`}
+                        >
+                          {inst.status === "SKIPPED"
+                            ? formatINR(0)
+                            : inst.status === "PARTIAL"
+                              ? formatINR(inst.amount_paid)
+                              : formatINR(inst.remaining_due)}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            inst.status === "SKIPPED"
+                              ? "bg-slate-200 text-slate-700"
+                              : inst.status === "PARTIAL"
+                                ? "bg-amber-100 text-amber-700"
+                                : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {inst.status === "SKIPPED"
+                            ? isTa ? "தவிர்க்கப்பட்டது" : "Skipped"
+                            : inst.status === "PARTIAL"
+                              ? isTa ? "பகுதி" : "Partial"
+                              : isTa ? "நிலுவை" : "Not Paid"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                   {monthPayments.map((p) => (
                     <div
                       key={p.id}
