@@ -134,33 +134,46 @@ def record_payment(
     db.add(payment)
     db.flush()
 
-    # FIFO allocation to oldest unpaid installments first
-    remaining_to_allocate = pay_amount
+    # Same-day direct allocation (no FIFO spill-over to future dates)
     now_utc = datetime.now(timezone.utc)
-    for inst in unpaid_installments:
-        if remaining_to_allocate <= Decimal("0.00"):
-            break
-        alloc_amt = min(remaining_to_allocate, Decimal(inst.remaining_due))
-        alloc_amt = _q(alloc_amt)
-        if alloc_amt <= Decimal("0.00"):
-            continue
-
-        inst.amount_paid = _q(Decimal(inst.amount_paid) + alloc_amt)
-        inst.remaining_due = _q(Decimal(inst.remaining_due) - alloc_amt)
+    target_inst = (
+        db.query(LoanInstallment)
+        .filter(LoanInstallment.loan_id == loan.id, LoanInstallment.due_date == pay_date)
+        .first()
+    )
+    if target_inst:
+        target_inst.amount_paid = _q(Decimal(target_inst.amount_paid) + pay_amount)
+        target_inst.remaining_due = _q(
+            max(Decimal("0.00"), Decimal(target_inst.due_amount) - Decimal(target_inst.amount_paid))
+        )
+        if target_inst.remaining_due == Decimal("0.00"):
+            target_inst.status = "PAID"
+            target_inst.paid_at = now_utc
+        else:
+            target_inst.status = "PARTIAL"
+        db.add(
+            PaymentAllocation(
+                payment_id=payment.id,
+                installment_id=target_inst.id,
+                allocated_amount=pay_amount,
+            )
+        )
+    elif unpaid_installments:
+        inst = unpaid_installments[0]
+        inst.amount_paid = _q(Decimal(inst.amount_paid) + pay_amount)
+        inst.remaining_due = _q(max(Decimal("0.00"), Decimal(inst.remaining_due) - pay_amount))
         if inst.remaining_due == Decimal("0.00"):
             inst.status = "PAID"
             inst.paid_at = now_utc
         else:
             inst.status = "PARTIAL"
-
         db.add(
             PaymentAllocation(
                 payment_id=payment.id,
                 installment_id=inst.id,
-                allocated_amount=alloc_amt,
+                allocated_amount=pay_amount,
             )
         )
-        remaining_to_allocate = _q(remaining_to_allocate - alloc_amt)
 
     if outstanding_after == Decimal("0.00"):
         loan.status = "CLOSED"
