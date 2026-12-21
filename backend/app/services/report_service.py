@@ -32,9 +32,11 @@ def _business_today() -> date:
 
 def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardResponse:
     today = _business_today()
-    cust_filter = [Customer.owner_id == owner_id] if owner_id is not None else []
-    cust_ids_sub = db.query(Customer.id).filter(*cust_filter).subquery() if owner_id is not None else None
-    loan_owner_filter = [Loan.customer_id.in_(cust_ids_sub)] if cust_ids_sub is not None else []
+    cust_filter = [Customer.is_active.is_(True)]
+    if owner_id is not None:
+        cust_filter.append(Customer.owner_id == owner_id)
+    cust_ids_sub = db.query(Customer.id).filter(*cust_filter).subquery()
+    loan_owner_filter = [Loan.customer_id.in_(cust_ids_sub)]
 
     total_customers = db.query(func.count(Customer.id)).filter(*cust_filter).scalar() or 0
     active_loans = db.query(func.count(Loan.id)).filter(Loan.status == "ACTIVE", *loan_owner_filter).scalar() or 0
