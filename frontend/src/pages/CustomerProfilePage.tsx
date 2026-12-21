@@ -533,7 +533,12 @@ export function CustomerProfilePage() {
       {/* Month-wise Payment History */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         {(() => {
-          const validPayments = recent_payments.filter((p) => !p.is_reversed);
+          const skippedDateSet = new Set(
+            (schedule ?? []).filter((inst) => inst.status === "SKIPPED").map((inst) => inst.due_date)
+          );
+          const validPayments = recent_payments.filter(
+            (p) => !p.is_reversed && !skippedDateSet.has(p.payment_date)
+          );
           const monthPayments = activeMonthKey
             ? validPayments.filter((p) => p.payment_date.startsWith(activeMonthKey))
             : validPayments;
