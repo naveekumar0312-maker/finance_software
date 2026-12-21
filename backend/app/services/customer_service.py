@@ -103,13 +103,17 @@ def delete_customer(
     client_ip: str | None = None,
 ) -> None:
     customer = get_customer_or_404(db, customer_id)
-    has_loans = db.query(Loan.id).filter(Loan.customer_id == customer.id).first() is not None
-    has_payments = db.query(Payment.id).filter(Payment.customer_id == customer.id).first() is not None
-    if has_loans or has_payments:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot delete customer with existing loans or payments. Deactivate instead.",
-        )
+    from app.models.loan import LoanInstallment
+    from app.models.payment import PaymentAllocation
+
+    loan_ids = [r[0] for r in db.query(Loan.id).filter(Loan.customer_id == customer.id).all()]
+    payment_ids = [r[0] for r in db.query(Payment.id).filter(Payment.customer_id == customer.id).all()]
+    if payment_ids:
+        db.query(PaymentAllocation).filter(PaymentAllocation.payment_id.in_(payment_ids)).delete(synchronize_session=False)
+    db.query(Payment).filter(Payment.customer_id == customer.id).delete(synchronize_session=False)
+    if loan_ids:
+        db.query(LoanInstallment).filter(LoanInstallment.loan_id.in_(loan_ids)).delete(synchronize_session=False)
+    db.query(Loan).filter(Loan.customer_id == customer.id).delete(synchronize_session=False)
 
     code = customer.customer_code
     name = customer.full_name
@@ -174,13 +178,17 @@ def delete_customer(
     client_ip: str | None = None,
 ) -> None:
     customer = get_customer_or_404(db, customer_id)
-    has_loans = db.query(Loan.id).filter(Loan.customer_id == customer.id).first() is not None
-    has_payments = db.query(Payment.id).filter(Payment.customer_id == customer.id).first() is not None
-    if has_loans or has_payments:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot delete customer with existing loans or payments. Deactivate instead.",
-        )
+    from app.models.loan import LoanInstallment
+    from app.models.payment import PaymentAllocation
+
+    loan_ids = [r[0] for r in db.query(Loan.id).filter(Loan.customer_id == customer.id).all()]
+    payment_ids = [r[0] for r in db.query(Payment.id).filter(Payment.customer_id == customer.id).all()]
+    if payment_ids:
+        db.query(PaymentAllocation).filter(PaymentAllocation.payment_id.in_(payment_ids)).delete(synchronize_session=False)
+    db.query(Payment).filter(Payment.customer_id == customer.id).delete(synchronize_session=False)
+    if loan_ids:
+        db.query(LoanInstallment).filter(LoanInstallment.loan_id.in_(loan_ids)).delete(synchronize_session=False)
+    db.query(Loan).filter(Loan.customer_id == customer.id).delete(synchronize_session=False)
 
     code = customer.customer_code
     name = customer.full_name
