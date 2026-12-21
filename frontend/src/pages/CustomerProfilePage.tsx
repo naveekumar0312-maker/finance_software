@@ -539,9 +539,15 @@ export function CustomerProfilePage() {
           const validPayments = recent_payments.filter(
             (p) => !p.is_reversed && !skippedDateSet.has(p.payment_date)
           );
-          const monthPayments = activeMonthKey
+          const rawMonthPayments = activeMonthKey
             ? validPayments.filter((p) => p.payment_date.startsWith(activeMonthKey))
             : validPayments;
+          const seenDates = new Set<string>();
+          const monthPayments = rawMonthPayments.filter((p) => {
+            if (seenDates.has(p.payment_date)) return false;
+            seenDates.add(p.payment_date);
+            return true;
+          });
           const paidDateSet = new Set(monthPayments.map((p) => p.payment_date));
           const todayIso = new Date().toISOString().slice(0, 10);
           const monthScheduleEvents = (schedule ?? []).filter((inst) => {
