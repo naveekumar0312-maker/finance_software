@@ -212,13 +212,23 @@ export function EnquiriesPage() {
                       {e.status === "CONVERTED" ? (
                         <CheckCircle2 className="mx-auto h-5 w-5 text-emerald-600" />
                       ) : (
-                        <input
-                          type="checkbox"
-                          checked={false}
-                          onChange={() => setConvertTarget(e)}
-                          title={isTa ? "வாடிக்கையாளராக மாற்று" : "Convert to Customer"}
-                          className="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#5b21b6] focus:ring-[#5b21b6]"
-                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const params = new URLSearchParams({
+                              convert_enquiry_id: String(e.id),
+                              name: e.full_name,
+                              phone: e.mobile_number,
+                              address: e.address,
+                              amount: e.requested_amount,
+                            });
+                            navigate(`/customers?${params.toString()}`);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#5b21b6] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#6d28d9]"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" />
+                          {isTa ? "மாற்று" : "Convert"}
+                        </button>
                       )}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{e.full_name}</td>
