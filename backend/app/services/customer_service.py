@@ -117,7 +117,8 @@ def delete_customer(
 
     code = customer.customer_code
     name = customer.full_name
-    db.delete(customer)
+    db.expire_all()
+    db.query(Customer).filter(Customer.id == customer_id).delete(synchronize_session=False)
     record_audit_log(
         db,
         owner_id=owner_id,
@@ -192,7 +193,8 @@ def delete_customer(
 
     code = customer.customer_code
     name = customer.full_name
-    db.delete(customer)
+    db.expire_all()
+    db.query(Customer).filter(Customer.id == customer_id).delete(synchronize_session=False)
     record_audit_log(
         db,
         owner_id=owner_id,
