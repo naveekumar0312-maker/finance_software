@@ -160,7 +160,7 @@ def get_collection_report(
         db.query(Payment, Loan, Customer)
         .join(Loan, Payment.loan_id == Loan.id)
         .join(Customer, Payment.customer_id == Customer.id)
-        .filter(Payment.is_reversed.is_(False))
+        .filter(Payment.is_reversed.is_(False), Customer.is_active.is_(True))
     )
     if start_date:
         query = query.filter(Payment.payment_date >= start_date)

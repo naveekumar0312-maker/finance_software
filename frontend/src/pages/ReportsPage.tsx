@@ -33,7 +33,7 @@ export function ReportsPage() {
 
   const { data: customersData } = useQuery<CustomerListResponse>({
     queryKey: ["customers", "report-select"],
-    queryFn: () => apiFetch<CustomerListResponse>("/api/customers?limit=200"),
+    queryFn: () => apiFetch<CustomerListResponse>("/api/customers?is_active=true&limit=200"),
   });
 
   const { data } = useQuery<CollectionReport>({
