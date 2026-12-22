@@ -55,11 +55,7 @@ def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardRes
     total_net_disbursed = _q(loan_totals[1])
     total_advance_interest = _q(loan_totals[2])
 
-    pay_owner_filter = (
-        [Payment.loan_id.in_(db.query(Loan.id).filter(*loan_owner_filter))]
-        if owner_id is not None
-        else []
-    )
+    pay_owner_filter = [Payment.loan_id.in_(db.query(Loan.id).filter(*loan_owner_filter))]
 
     total_collections = _q(
         db.query(func.coalesce(func.sum(Payment.amount), Decimal("0.00")))
@@ -90,7 +86,7 @@ def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardRes
     today_pending = _q(
         db.query(func.coalesce(func.sum(LoanInstallment.remaining_due), Decimal("0.00")))
         .join(Loan, LoanInstallment.loan_id == Loan.id)
-        .filter(Loan.status == "ACTIVE", LoanInstallment.due_date == today)
+        .filter(Loan.status == "ACTIVE", LoanInstallment.due_date == today, *loan_owner_filter)
         .scalar()
     )
 
@@ -101,6 +97,7 @@ def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardRes
             Loan.status == "ACTIVE",
             LoanInstallment.due_date < today,
             LoanInstallment.remaining_due > 0,
+            *loan_owner_filter,
         )
         .scalar()
     )
@@ -111,7 +108,7 @@ def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardRes
         d = today - timedelta(days=offset)
         amt = _q(
             db.query(func.coalesce(func.sum(Payment.amount), Decimal("0.00")))
-            .filter(Payment.payment_date == d, Payment.is_reversed.is_(False))
+            .filter(Payment.payment_date == d, Payment.is_reversed.is_(False), *pay_owner_filter)
             .scalar()
         )
         daily_trend.append(TrendPoint(label=d.strftime("%d %b"), amount=amt))
@@ -127,6 +124,7 @@ def get_dashboard_data(db: Session, owner_id: int | None = None) -> DashboardRes
                 Payment.payment_date >= month_start,
                 Payment.payment_date < next_month,
                 Payment.is_reversed.is_(False),
+                *pay_owner_filter,
             )
             .scalar()
         )
