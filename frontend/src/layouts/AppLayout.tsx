@@ -25,7 +25,7 @@ const navItems = [
   { to: "/overdue", labelEn: "Pending & Overdue", labelTa: "நிலுவை & தாமதம்", icon: AlertTriangle },
   { to: "/reports", labelEn: "Reports", labelTa: "அறிக்கைகள்", icon: BarChart3 },
   { to: "/users", labelEn: "Manage Logins", labelTa: "உள்நுழைவுகள்", icon: Shield, superAdminOnly: true },
-  { to: "/settings", labelEn: "Settings", labelTa: "அமைப்புகள்", icon: Settings },
+  { to: "/settings", labelEn: "Pro Settings", labelTa: "அமைப்புகள்", icon: Settings, superAdminOnly: true },
 ];
 
 export function AppLayout() {
