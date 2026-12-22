@@ -27,6 +27,7 @@ export function EnquiriesPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [editingEnquiry, setEditingEnquiry] = useState<Enquiry | null>(null);
   const [viewEnquiry, setViewEnquiry] = useState<Enquiry | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Enquiry | null>(null);
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
   const [address, setAddress] = useState("");
@@ -273,11 +274,7 @@ export function EnquiriesPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (window.confirm(isTa ? "இந்த விசாரணையை நீக்கவா?" : "Delete this enquiry?")) {
-                              deleteMutation.mutate(e.id);
-                            }
-                          }}
+                          onClick={() => setDeleteTarget(e)}
                           title={isTa ? "நீக்கு" : "Delete"}
                           className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                         >
@@ -437,6 +434,48 @@ export function EnquiriesPage() {
                 className="rounded-xl bg-[#5b21b6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6d28d9]"
               >
                 {isTa ? "மூடு" : "Close"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Enquiry Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 lg:pl-64"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            className="mx-auto w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <Trash2 className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">
+              {isTa ? "விசாரணையை நீக்கவா?" : "Delete Enquiry?"}
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              <strong>{deleteTarget.full_name}</strong> ({deleteTarget.mobile_number})
+            </p>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                {isTa ? "ரத்து" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteMutation.mutate(deleteTarget.id);
+                  setDeleteTarget(null);
+                }}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+              >
+                {isTa ? "நீக்கு" : "Delete"}
               </button>
             </div>
           </div>
