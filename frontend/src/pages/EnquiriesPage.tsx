@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { CheckCircle2, Edit2, Eye, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/api/client";
 import { CustomDatePicker } from "@/components/CustomDatePicker";
 import { useLanguage } from "@/context/LanguageContext";
@@ -25,6 +25,8 @@ export function EnquiriesPage() {
   const queryClient = useQueryClient();
 
   const [addOpen, setAddOpen] = useState(false);
+  const [editingEnquiry, setEditingEnquiry] = useState<Enquiry | null>(null);
+  const [viewEnquiry, setViewEnquiry] = useState<Enquiry | null>(null);
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
   const [address, setAddress] = useState("");
@@ -41,10 +43,10 @@ export function EnquiriesPage() {
     queryFn: () => apiFetch<Enquiry[]>("/api/enquiries"),
   });
 
-  const createMutation = useMutation({
+  const saveMutation = useMutation({
     mutationFn: () =>
-      apiFetch<Enquiry>("/api/enquiries", {
-        method: "POST",
+      apiFetch<Enquiry>(editingEnquiry ? `/api/enquiries/${editingEnquiry.id}` : "/api/enquiries", {
+        method: editingEnquiry ? "PATCH" : "POST",
         body: JSON.stringify({
           full_name: fullName,
           mobile_number: mobile,
@@ -56,6 +58,7 @@ export function EnquiriesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["enquiries"] });
       setAddOpen(false);
+      setEditingEnquiry(null);
       setFullName("");
       setMobile("");
       setAddress("");
@@ -67,6 +70,28 @@ export function EnquiriesPage() {
       setError(err instanceof ApiError ? err.message : "Failed to save enquiry");
     },
   });
+
+  const openCreateModal = () => {
+    setEditingEnquiry(null);
+    setFullName("");
+    setMobile("");
+    setAddress("");
+    setAmount("");
+    setNotes("");
+    setError(null);
+    setAddOpen(true);
+  };
+
+  const openEditModal = (e: Enquiry) => {
+    setEditingEnquiry(e);
+    setFullName(e.full_name);
+    setMobile(e.mobile_number);
+    setAddress(e.address);
+    setAmount(String(e.requested_amount));
+    setNotes(e.notes ?? "");
+    setError(null);
+    setAddOpen(true);
+  };
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => apiFetch(`/api/enquiries/${id}`, { method: "DELETE" }),
@@ -117,7 +142,7 @@ export function EnquiriesPage() {
         </div>
         <button
           type="button"
-          onClick={() => setAddOpen(true)}
+          onClick={openCreateModal}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#5b21b6] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#6d28d9]"
         >
           <Plus className="h-4 w-4" />
@@ -177,7 +202,7 @@ export function EnquiriesPage() {
                   <th className="px-4 py-3">{isTa ? "தொகை" : "Amount"}</th>
                   <th className="px-4 py-3">{isTa ? "நிலை" : "Status"}</th>
                   <th className="px-4 py-3">{isTa ? "தேதி" : "Date"}</th>
-                  <th className="px-4 py-3 text-right">{isTa ? "நீக்கு" : "Delete"}</th>
+                  <th className="px-4 py-3 text-right">{isTa ? "செயல்கள்" : "Actions"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -219,17 +244,36 @@ export function EnquiriesPage() {
                       {formatDate(e.created_at.slice(0, 10))}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm(isTa ? "இந்த விசாரணையை நீக்கவா?" : "Delete this enquiry?")) {
-                            deleteMutation.mutate(e.id);
-                          }
-                        }}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setViewEnquiry(e)}
+                          title={isTa ? "பார்" : "View"}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#5b21b6]"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(e)}
+                          title={isTa ? "திருத்து" : "Edit"}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(isTa ? "இந்த விசாரணையை நீக்கவா?" : "Delete this enquiry?")) {
+                              deleteMutation.mutate(e.id);
+                            }
+                          }}
+                          title={isTa ? "நீக்கு" : "Delete"}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -239,12 +283,14 @@ export function EnquiriesPage() {
         )}
       </div>
 
-      {/* Add Enquiry Modal */}
+      {/* Add/Edit Enquiry Modal */}
       {addOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <h2 className="text-lg font-bold text-slate-900">
-              {isTa ? "புதிய விசாரணை சேர்" : "Add New Enquiry"}
+              {editingEnquiry
+                ? isTa ? "விசாரணையைத் திருத்து" : "Edit Enquiry"
+                : isTa ? "புதிய விசாரணை சேர்" : "Add New Enquiry"}
             </h2>
             {error && (
               <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -254,7 +300,7 @@ export function EnquiriesPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                createMutation.mutate();
+                saveMutation.mutate();
               }}
               className="mt-4 space-y-3"
             >
@@ -317,15 +363,72 @@ export function EnquiriesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={createMutation.isPending}
+                  disabled={saveMutation.isPending}
                   className="rounded-xl bg-[#5b21b6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6d28d9]"
                 >
-                  {createMutation.isPending
+                  {saveMutation.isPending
                     ? isTa ? "சேமிக்கிறது..." : "Saving..."
                     : isTa ? "சேமி" : "Save Enquiry"}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Enquiry Modal */}
+      {viewEnquiry && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setViewEnquiry(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-lg font-bold text-slate-900">
+                {isTa ? "விசாரணை விவரங்கள்" : "Enquiry Details"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setViewEnquiry(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2.5 text-sm">
+              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2">
+                <span className="text-slate-500">{isTa ? "பெயர்" : "Name"}</span>
+                <span className="font-semibold text-slate-900">{viewEnquiry.full_name}</span>
+              </div>
+              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2">
+                <span className="text-slate-500">{isTa ? "கைபேசி" : "Phone"}</span>
+                <span className="font-semibold text-slate-900">{viewEnquiry.mobile_number}</span>
+              </div>
+              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2">
+                <span className="text-slate-500">{isTa ? "முகவரி" : "Address"}</span>
+                <span className="font-semibold text-slate-900 text-right">{viewEnquiry.address}</span>
+              </div>
+              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2">
+                <span className="text-slate-500">{isTa ? "தொகை" : "Amount"}</span>
+                <span className="font-bold text-[#5b21b6]">{formatINR(viewEnquiry.requested_amount)}</span>
+              </div>
+              <div className="flex justify-between rounded-xl bg-slate-50 px-3.5 py-2">
+                <span className="text-slate-500">{isTa ? "நிலை" : "Status"}</span>
+                <span className="font-semibold text-slate-900">{viewEnquiry.status}</span>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setViewEnquiry(null)}
+                className="rounded-xl bg-[#5b21b6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6d28d9]"
+              >
+                {isTa ? "மூடு" : "Close"}
+              </button>
+            </div>
           </div>
         </div>
       )}

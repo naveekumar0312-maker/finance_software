@@ -73,6 +73,30 @@ def create_enquiry(
 
 
 @router.patch(
+    "/{enquiry_id}",
+    response_model=EnquiryResponse,
+    dependencies=[Depends(require_csrf)],
+)
+def update_enquiry(
+    enquiry_id: int,
+    payload: EnquiryCreate,
+    _owner: Owner = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+) -> Enquiry:
+    enq = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
+    if not enq:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry not found")
+    enq.full_name = payload.full_name.strip()
+    enq.mobile_number = payload.mobile_number.strip()
+    enq.address = payload.address.strip()
+    enq.requested_amount = payload.requested_amount
+    enq.notes = payload.notes.strip() if payload.notes else None
+    db.commit()
+    db.refresh(enq)
+    return enq
+
+
+@router.patch(
     "/{enquiry_id}/convert",
     response_model=EnquiryResponse,
     dependencies=[Depends(require_csrf)],
