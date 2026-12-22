@@ -307,17 +307,6 @@ export function EnquiriesPage() {
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  {isTa ? "குறிப்புகள்" : "Notes (Optional)"}
-                </label>
-                <input
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
               <div className="flex justify-end gap-2 pt-3">
                 <button
                   type="button"
