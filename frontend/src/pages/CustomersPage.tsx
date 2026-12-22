@@ -282,12 +282,15 @@ export function CustomersPage() {
       setConvertEnquiryId(enqId);
       setEditingCustomer(null);
       setFamilyMembers([]);
+      const enqAmt = Number(searchParams.get("amount") ?? "100000") || 100000;
+      const defaultInterest = Math.round(enqAmt * 0.12);
       setForm({
         ...emptyForm,
         full_name: searchParams.get("name") ?? "",
         mobile_number: searchParams.get("phone") ?? "",
         address: searchParams.get("address") ?? "",
-        requested_loan_amount: searchParams.get("amount") ?? "100000",
+        requested_loan_amount: String(enqAmt),
+        advance_interest: String(defaultInterest),
       });
       setModalOpen(true);
       setSearchParams({}, { replace: true });
