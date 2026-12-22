@@ -76,6 +76,7 @@ export function CustomersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("active");
   const [modalOpen, setModalOpen] = useState(false);
   const [changesCompleteOpen, setChangesCompleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [form, setForm] = useState<CustomerFormState>(emptyForm);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
@@ -548,11 +549,7 @@ export function CustomersPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (window.confirm(`Delete ${c.full_name} (${c.customer_code})?`)) {
-                              deleteMutation.mutate(c.id);
-                            }
-                          }}
+                          onClick={() => setDeleteTarget(c)}
                           className="rounded-md p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600"
                           title="Delete"
                         >
@@ -1074,6 +1071,48 @@ export function CustomersPage() {
               ) : (
                 <iframe src={previewDoc.url} title={previewDoc.label} className="h-full w-full" />
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Customer Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 lg:pl-64"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            className="mx-auto w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <Trash2 className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">
+              {isTa ? "வாடிக்கையாளரை நீக்கவா?" : "Delete Customer?"}
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              <strong>{deleteTarget.full_name}</strong> ({deleteTarget.customer_code})
+            </p>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                {isTa ? "ரத்து" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteMutation.mutate(deleteTarget.id);
+                  setDeleteTarget(null);
+                }}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+              >
+                {isTa ? "நீக்கு" : "Delete"}
+              </button>
             </div>
           </div>
         </div>
