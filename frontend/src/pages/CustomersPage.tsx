@@ -207,6 +207,23 @@ export function CustomersPage() {
               frequency: payload.frequency || null,
             }),
           });
+        } else if (loansRes.items.length === 0 && Number(payload.requested_loan_amount) > 0) {
+          await apiFetch<Loan>("/api/loans", {
+            method: "POST",
+            body: JSON.stringify({
+              customer_id: saved.id,
+              approved_amount: Number(payload.requested_loan_amount).toFixed(2),
+              advance_interest: Number(payload.advance_interest || 0).toFixed(2),
+              disbursement_date: payload.disbursement_date,
+              first_collection_date: payload.first_collection_date || null,
+              duration_days: Number(payload.duration_days) || 100,
+              frequency: payload.frequency || "DAILY",
+              disbursement_method: payload.disbursement_method,
+              bank_name: payload.bank_name || null,
+              reference_number: payload.reference_number || null,
+              activate_immediately: true,
+            }),
+          });
         }
       } else if (payload.create_loan && Number(payload.requested_loan_amount) > 0) {
         await apiFetch<Loan>("/api/loans", {
