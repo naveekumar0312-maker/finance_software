@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Plus, Trash2, UserPlus } from "lucide-react";
+import { CheckCircle2, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { apiFetch, ApiError } from "@/api/client";
+import { CustomDatePicker } from "@/components/CustomDatePicker";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate, formatINR } from "@/utils/format";
 
@@ -31,6 +32,9 @@ export function EnquiriesPage() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [convertTarget, setConvertTarget] = useState<Enquiry | null>(null);
+  const [searchText, setSearchText] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   const { data: enquiries, isLoading } = useQuery<Enquiry[]>({
     queryKey: ["enquiries"],
@@ -82,6 +86,22 @@ export function EnquiriesPage() {
     navigate(`/customers?${params.toString()}`);
   };
 
+  const filteredEnquiries = (enquiries ?? []).filter((e) => {
+    const q = searchText.trim().toLowerCase();
+    if (
+      q &&
+      !e.full_name.toLowerCase().includes(q) &&
+      !e.mobile_number.toLowerCase().includes(q) &&
+      !e.address.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
+    const createdIso = e.created_at.slice(0, 10);
+    if (startDate && createdIso < startDate) return false;
+    if (endDate && createdIso > endDate) return false;
+    return true;
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
@@ -105,12 +125,43 @@ export function EnquiriesPage() {
         </button>
       </div>
 
+      {/* Search & Date Filter */}
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex sm:flex-wrap sm:items-end sm:gap-4">
+        <div className="col-span-2 sm:min-w-[220px] sm:flex-1">
+          <label className="mb-1 block text-xs font-medium text-slate-600">
+            {isTa ? "தேடு" : "Search"}
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder={isTa ? "பெயர், கைபேசி அல்லது முகவரி..." : "Name, phone, or address..."}
+              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-600">
+            {isTa ? "தொடக்க தேதி" : "Start Date"}
+          </label>
+          <CustomDatePicker value={startDate} onChange={setStartDate} className="w-full sm:w-40" />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-600">
+            {isTa ? "முடிவு தேதி" : "End Date"}
+          </label>
+          <CustomDatePicker value={endDate} onChange={setEndDate} className="w-full sm:w-40" />
+        </div>
+      </div>
+
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {isLoading ? (
           <div className="p-8 text-center text-sm text-slate-500">
             {isTa ? "ஏற்றப்படுகிறது..." : "Loading enquiries..."}
           </div>
-        ) : !enquiries || enquiries.length === 0 ? (
+        ) : filteredEnquiries.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">
             {isTa ? "விசாரணைகள் இல்லை." : "No enquiries found."}
           </div>
@@ -130,7 +181,7 @@ export function EnquiriesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {enquiries.map((e) => (
+                {filteredEnquiries.map((e) => (
                   <tr key={e.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 text-center">
                       {e.status === "CONVERTED" ? (
