@@ -75,6 +75,8 @@ class CustomerResponse(BaseModel):
     family_details: str | None
     notes: str | None
     is_active: bool
+    deleted_at: datetime | None = None
+    delete_reason: str | None = None
     created_at: datetime
     updated_at: datetime
 

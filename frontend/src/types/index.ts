@@ -24,6 +24,8 @@ export interface Customer {
   family_details: string | null;
   notes: string | null;
   is_active: boolean;
+  deleted_at?: string | null;
+  delete_reason?: string | null;
   created_at: string;
   updated_at: string;
 }

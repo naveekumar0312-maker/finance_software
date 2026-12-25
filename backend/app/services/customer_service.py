@@ -30,14 +30,25 @@ def list_customers(
     *,
     q: str | None = None,
     is_active: bool | None = None,
+    deleted: bool = False,
     skip: int = 0,
     limit: int = 50,
     owner_id: int | None = None,
 ) -> tuple[list[Customer], int]:
+    from datetime import datetime, timedelta
+    cutoff = datetime.utcnow() - timedelta(days=30)
+    expired = db.query(Customer).filter(Customer.deleted_at.isnot(None), Customer.deleted_at < cutoff).all()
+    for exp in expired:
+        permanent_delete_customer(db, exp.id, owner_id=exp.owner_id or 1)
+
     query = db.query(Customer)
+    if deleted:
+        query = query.filter(Customer.deleted_at.isnot(None))
+    else:
+        query = query.filter(Customer.deleted_at.is_(None))
     if owner_id is not None:
         query = query.filter(Customer.owner_id == owner_id)
-    if is_active is not None:
+    if not deleted and is_active is not None:
         query = query.filter(Customer.is_active == is_active)
     if q and q.strip():
         term = f"%{q.strip()}%"
@@ -96,6 +107,57 @@ def create_customer(
 
 
 def delete_customer(
+    db: Session,
+    customer_id: int,
+    *,
+    owner_id: int,
+    reason: str | None = None,
+    client_ip: str | None = None,
+) -> None:
+    from datetime import datetime
+
+    customer = get_customer_or_404(db, customer_id)
+    customer.deleted_at = datetime.utcnow()
+    customer.delete_reason = reason.strip() if reason and reason.strip() else "No reason provided"
+    customer.is_active = False
+    db.commit()
+    record_audit_log(
+        db,
+        owner_id=owner_id,
+        action="CUSTOMER_TRASHED",
+        entity_type="customer",
+        entity_id=str(customer_id),
+        details=f"Moved customer {customer.customer_code} ({customer.full_name}) to trash. Reason: {customer.delete_reason}",
+        ip_address=client_ip,
+    )
+
+
+def restore_customer(
+    db: Session,
+    customer_id: int,
+    *,
+    owner_id: int,
+    client_ip: str | None = None,
+) -> Customer:
+    customer = get_customer_or_404(db, customer_id)
+    customer.deleted_at = None
+    customer.delete_reason = None
+    customer.is_active = True
+    db.commit()
+    db.refresh(customer)
+    record_audit_log(
+        db,
+        owner_id=owner_id,
+        action="CUSTOMER_RESTORED",
+        entity_type="customer",
+        entity_id=str(customer_id),
+        details=f"Restored customer {customer.customer_code} ({customer.full_name}) from trash",
+        ip_address=client_ip,
+    )
+    return customer
+
+
+def permanent_delete_customer(
     db: Session,
     customer_id: int,
     *,
@@ -172,6 +234,57 @@ def update_customer(
 
 
 def delete_customer(
+    db: Session,
+    customer_id: int,
+    *,
+    owner_id: int,
+    reason: str | None = None,
+    client_ip: str | None = None,
+) -> None:
+    from datetime import datetime
+
+    customer = get_customer_or_404(db, customer_id)
+    customer.deleted_at = datetime.utcnow()
+    customer.delete_reason = reason.strip() if reason and reason.strip() else "No reason provided"
+    customer.is_active = False
+    db.commit()
+    record_audit_log(
+        db,
+        owner_id=owner_id,
+        action="CUSTOMER_TRASHED",
+        entity_type="customer",
+        entity_id=str(customer_id),
+        details=f"Moved customer {customer.customer_code} ({customer.full_name}) to trash. Reason: {customer.delete_reason}",
+        ip_address=client_ip,
+    )
+
+
+def restore_customer(
+    db: Session,
+    customer_id: int,
+    *,
+    owner_id: int,
+    client_ip: str | None = None,
+) -> Customer:
+    customer = get_customer_or_404(db, customer_id)
+    customer.deleted_at = None
+    customer.delete_reason = None
+    customer.is_active = True
+    db.commit()
+    db.refresh(customer)
+    record_audit_log(
+        db,
+        owner_id=owner_id,
+        action="CUSTOMER_RESTORED",
+        entity_type="customer",
+        entity_id=str(customer_id),
+        details=f"Restored customer {customer.customer_code} ({customer.full_name}) from trash",
+        ip_address=client_ip,
+    )
+    return customer
+
+
+def permanent_delete_customer(
     db: Session,
     customer_id: int,
     *,

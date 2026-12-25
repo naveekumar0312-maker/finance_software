@@ -73,10 +73,11 @@ export function CustomersPage() {
   const [convertEnquiryId, setConvertEnquiryId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("active");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive" | "trash">("active");
   const [modalOpen, setModalOpen] = useState(false);
   const [changesCompleteOpen, setChangesCompleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [form, setForm] = useState<CustomerFormState>(emptyForm);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
@@ -95,6 +96,7 @@ export function CustomersPage() {
       if (search.trim()) params.set("q", search.trim());
       if (statusFilter === "active") params.set("is_active", "true");
       if (statusFilter === "inactive") params.set("is_active", "false");
+      if (statusFilter === "trash") params.set("deleted", "true");
       return apiFetch<CustomerListResponse>(`/api/customers?${params.toString()}`);
     },
   });
@@ -282,8 +284,8 @@ export function CustomersPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) =>
-      apiFetch<void>(`/api/customers/${id}`, {
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      apiFetch<void>(`/api/customers/${id}?reason=${encodeURIComponent(reason)}`, {
         method: "DELETE",
       }),
     onSuccess: () => {
@@ -291,6 +293,32 @@ export function CustomersPage() {
     },
     onError: (err) => {
       window.alert(err instanceof ApiError ? err.message : "Failed to delete customer");
+    },
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiFetch<Customer>(`/api/customers/${id}/restore`, {
+        method: "POST",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (err) => {
+      window.alert(err instanceof ApiError ? err.message : "Failed to restore customer");
+    },
+  });
+
+  const permanentDeleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiFetch<void>(`/api/customers/${id}/permanent`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (err) => {
+      window.alert(err instanceof ApiError ? err.message : "Failed to permanently delete customer");
     },
   });
 
@@ -428,14 +456,16 @@ export function CustomersPage() {
           />
         </div>
         <div className="flex items-center gap-2">
-          {(["active", "inactive", "all"] as const).map((status) => (
+          {(["active", "inactive", "all", "trash"] as const).map((status) => (
             <button
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
                 statusFilter === status
-                  ? "bg-[#5b21b6] text-white"
+                  ? status === "trash"
+                    ? "bg-red-600 text-white"
+                    : "bg-[#5b21b6] text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -444,7 +474,11 @@ export function CustomersPage() {
                   ? "செயலில்"
                   : status === "inactive"
                   ? "செயலற்றது"
+                  : status === "trash"
+                  ? "நீக்கியவை"
                   : "அனைத்தும்"
+                : status === "trash"
+                ? "Trash (30d)"
                 : status}
             </button>
           ))}
@@ -532,46 +566,82 @@ export function CustomersPage() {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="inline-flex items-center gap-2">
-                        <Link
-                          to={`/customers/${c.id}`}
-                          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-blue-700"
-                          title="View Profile"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(c)}
-                          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-blue-700"
-                          title="Edit"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            toggleActiveMutation.mutate({
-                              id: c.id,
-                              is_active: !c.is_active,
-                            })
-                          }
-                          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
-                          title={c.is_active ? "Deactivate" : "Activate"}
-                        >
-                          {c.is_active ? (
-                            <UserX className="h-4 w-4 text-amber-600" />
-                          ) : (
-                            <UserCheck className="h-4 w-4 text-emerald-600" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(c)}
-                          className="rounded-md p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        {statusFilter === "trash" ? (
+                          <>
+                            <span
+                              className="mr-2 max-w-[160px] truncate rounded bg-red-50 px-2 py-0.5 text-xs text-red-700"
+                              title={c.delete_reason || "No reason"}
+                            >
+                              {c.delete_reason || "No reason"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => restoreMutation.mutate(c.id)}
+                              className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                              title="Restore Customer"
+                            >
+                              {isTa ? "மீட்டெடு" : "Restore"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Permanently delete ${c.full_name}? This cannot be undone.`)) {
+                                  permanentDeleteMutation.mutate(c.id);
+                                }
+                              }}
+                              className="rounded-md bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
+                              title="Delete Forever"
+                            >
+                              {isTa ? "நிரந்தர நீக்கம்" : "Delete Forever"}
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <Link
+                              to={`/customers/${c.id}`}
+                              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-blue-700"
+                              title="View"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(c)}
+                              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-blue-700"
+                              title="Edit"
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                toggleActiveMutation.mutate({
+                                  id: c.id,
+                                  is_active: !c.is_active,
+                                })
+                              }
+                              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+                              title={c.is_active ? "Deactivate" : "Activate"}
+                            >
+                              {c.is_active ? (
+                                <UserX className="h-4 w-4 text-amber-600" />
+                              ) : (
+                                <UserCheck className="h-4 w-4 text-emerald-600" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteReason("");
+                                setDeleteTarget(c);
+                              }}
+                              className="rounded-md p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                              title="Delete"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -1097,7 +1167,10 @@ export function CustomersPage() {
       {deleteTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 lg:pl-64"
-          onClick={() => setDeleteTarget(null)}
+          onClick={() => {
+            setDeleteTarget(null);
+            setDeleteReason("");
+          }}
         >
           <div
             className="mx-auto w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
@@ -1112,21 +1185,41 @@ export function CustomersPage() {
             <p className="mt-1 text-sm text-slate-600">
               <strong>{deleteTarget.full_name}</strong> ({deleteTarget.customer_code})
             </p>
-            <div className="mt-5 flex gap-2">
+            <div className="mt-4 text-left">
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                {isTa ? "நீக்குவதற்கான காரணம் *" : "Delete Reason *"}
+              </label>
+              <textarea
+                rows={2}
+                value={deleteReason}
+                onChange={(e) => setDeleteReason(e.target.value)}
+                placeholder={isTa ? "காரணத்தை உள்ளிடவும்..." : "Enter reason for deleting..."}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
+              />
+              <p className="mt-1 text-[11px] text-slate-400">
+                {isTa ? "30 நாட்களுக்கு Trash-ல் இருக்கும்." : "Moved to Trash for 30 days before permanent deletion."}
+              </p>
+            </div>
+            <div className="mt-4 flex gap-2">
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteReason("");
+                }}
                 className="flex-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 {isTa ? "ரத்து" : "Cancel"}
               </button>
               <button
                 type="button"
+                disabled={!deleteReason.trim()}
                 onClick={() => {
-                  deleteMutation.mutate(deleteTarget.id);
+                  deleteMutation.mutate({ id: deleteTarget.id, reason: deleteReason.trim() });
                   setDeleteTarget(null);
+                  setDeleteReason("");
                 }}
-                className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isTa ? "நீக்கு" : "Delete"}
               </button>

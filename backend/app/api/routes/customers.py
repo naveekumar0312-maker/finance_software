@@ -32,13 +32,14 @@ router = APIRouter(prefix="/api/customers", tags=["Customers"])
 def get_customers(
     q: str | None = Query(default=None, description="Search by name, mobile, or customer ID"),
     is_active: bool | None = Query(default=None),
+    deleted: bool = Query(default=False),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=200),
     owner: Owner = Depends(get_current_owner),
     db: Session = Depends(get_db),
 ) -> CustomerListResponse:
     scope_owner_id = None if owner.role == "SUPER_ADMIN" else owner.id
-    items, total = list_customers(db, q=q, is_active=is_active, skip=skip, limit=limit, owner_id=scope_owner_id)
+    items, total = list_customers(db, q=q, is_active=is_active, deleted=deleted, skip=skip, limit=limit, owner_id=scope_owner_id)
     return CustomerListResponse(items=items, total=total, skip=skip, limit=limit)
 
 
@@ -91,11 +92,46 @@ def patch_customer(
 def remove_customer(
     customer_id: int,
     request: Request,
+    reason: str | None = Query(default=None),
     owner: Owner = Depends(get_current_owner),
     db: Session = Depends(get_db),
 ) -> None:
     client_ip = request.client.host if request.client else None
-    delete_customer(db, customer_id, owner_id=owner.id, client_ip=client_ip)
+    delete_customer(db, customer_id, owner_id=owner.id, reason=reason, client_ip=client_ip)
+
+
+@router.post(
+    "/{customer_id}/restore",
+    response_model=CustomerResponse,
+    dependencies=[Depends(require_csrf)],
+)
+def restore_trashed_customer(
+    customer_id: int,
+    request: Request,
+    owner: Owner = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+) -> CustomerResponse:
+    from app.services.customer_service import restore_customer
+
+    client_ip = request.client.host if request.client else None
+    return restore_customer(db, customer_id, owner_id=owner.id, client_ip=client_ip)
+
+
+@router.delete(
+    "/{customer_id}/permanent",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_csrf)],
+)
+def permanent_remove_customer(
+    customer_id: int,
+    request: Request,
+    owner: Owner = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+) -> None:
+    from app.services.customer_service import permanent_delete_customer
+
+    client_ip = request.client.host if request.client else None
+    permanent_delete_customer(db, customer_id, owner_id=owner.id, client_ip=client_ip)
 
 
 ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
