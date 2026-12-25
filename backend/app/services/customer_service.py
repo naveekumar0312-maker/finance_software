@@ -357,16 +357,8 @@ def get_customer_profile(db: Session, customer_id: int) -> CustomerProfileRespon
         if loan.status == "ACTIVE":
             active_loans.append(summary)
             total_outstanding += outstanding
-            loan_overdue = (
-                db.query(func.coalesce(func.sum(LoanInstallment.remaining_due), Decimal("0.00")))
-                .filter(
-                    LoanInstallment.loan_id == loan.id,
-                    LoanInstallment.due_date <= today_local,
-                    LoanInstallment.remaining_due > 0,
-                )
-                .scalar()
-            )
-            overdue_amount += Decimal(loan_overdue).quantize(Decimal("0.01"))
+            if loan.maturity_date < today_local and outstanding > Decimal("0.00"):
+                overdue_amount += Decimal(outstanding).quantize(Decimal("0.01"))
         elif loan.status == "CLOSED":
             closed_loans.append(summary)
 

@@ -499,34 +499,27 @@ def get_overdue_customers(
 
     results: list[OverdueCustomerRow] = []
     for loan, customer in active_loans:
-        overdue_insts = (
-            db.query(LoanInstallment)
-            .filter(
-                LoanInstallment.loan_id == loan.id,
-                LoanInstallment.due_date < ref_date,
-                LoanInstallment.remaining_due > 0,
-            )
-            .order_by(LoanInstallment.installment_number.asc())
-            .all()
-        )
-        if not overdue_insts:
+        if loan.maturity_date >= ref_date:
             continue
 
-        oldest = overdue_insts[0]
-        overdue_days = (ref_date - oldest.due_date).days
+        total_paid = _q(
+            Decimal(
+                db.query(func.coalesce(func.sum(LoanInstallment.amount_paid), Decimal("0.00")))
+                .filter(LoanInstallment.loan_id == loan.id)
+                .scalar()
+            )
+        )
+        total_outstanding = _q(max(Decimal("0.00"), Decimal(loan.total_repayment) - total_paid))
+        if total_outstanding <= Decimal("0.00"):
+            continue
+
+        overdue_days = (ref_date - loan.maturity_date).days
         if min_days is not None and overdue_days < min_days:
             continue
         if max_days is not None and overdue_days > max_days:
             continue
 
-        overdue_amount = _q(sum((Decimal(i.remaining_due) for i in overdue_insts), Decimal("0.00")))
-        total_outstanding = _q(
-            Decimal(
-                db.query(func.coalesce(func.sum(LoanInstallment.remaining_due), Decimal("0.00")))
-                .filter(LoanInstallment.loan_id == loan.id)
-                .scalar()
-            )
-        )
+        overdue_amount = total_outstanding
         last_pay = (
             db.query(func.max(Payment.payment_date))
             .filter(Payment.loan_id == loan.id, Payment.is_reversed.is_(False))

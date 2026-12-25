@@ -35,9 +35,8 @@ def calculate_loan_terms(
     net_disbursement = _q(approved - interest)
     total_repayment = approved
 
-    base_daily = (total_repayment / Decimal(duration_days)).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
-    first_n_minus_1_total = base_daily * Decimal(duration_days - 1)
-    final_installment = _q(total_repayment - first_n_minus_1_total)
+    base_daily = Decimal("0.00")
+    final_installment = Decimal("0.00")
 
     return net_disbursement, total_repayment, base_daily, final_installment
 
@@ -92,7 +91,7 @@ def _generate_100_installments(db: Session, loan: Loan) -> None:
     installments: list[LoanInstallment] = []
     for i in range(1, count + 1):
         due_date = loan.first_collection_date + timedelta(days=(i - 1) * step_days)
-        due_amt = final_inst if i == count else base_inst
+        due_amt = Decimal("0.00")
         installments.append(
             LoanInstallment(
                 loan_id=loan.id,
