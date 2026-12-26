@@ -51,6 +51,13 @@ export async function apiFetch<T>(
     } catch {
       // ignore non-JSON error bodies
     }
+    if (
+      response.status === 401 &&
+      !window.location.pathname.startsWith("/login") &&
+      !path.includes("/api/auth/")
+    ) {
+      window.location.href = "/login";
+    }
     throw new ApiError(response.status, detail);
   }
 
