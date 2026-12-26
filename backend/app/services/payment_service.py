@@ -159,22 +159,28 @@ def record_payment(
                 allocated_amount=pay_amount,
             )
         )
-    elif unpaid_installments:
-        inst = unpaid_installments[0]
-        inst.amount_paid = _q(Decimal(inst.amount_paid) + pay_amount)
-        inst.remaining_due = _q(max(Decimal("0.00"), Decimal(inst.remaining_due) - pay_amount))
-        if inst.remaining_due == Decimal("0.00"):
-            inst.status = "PAID"
-            inst.paid_at = now_utc
-        else:
-            inst.status = "PARTIAL"
-        db.add(
-            PaymentAllocation(
-                payment_id=payment.id,
-                installment_id=inst.id,
-                allocated_amount=pay_amount,
-            )
+    else:
+        inst = (
+            db.query(LoanInstallment)
+            .filter(LoanInstallment.loan_id == loan.id, LoanInstallment.status != "PAID")
+            .order_by(LoanInstallment.installment_number.asc())
+            .first()
         )
+        if inst:
+            inst.amount_paid = _q(Decimal(inst.amount_paid) + pay_amount)
+            inst.remaining_due = _q(max(Decimal("0.00"), Decimal(inst.remaining_due) - pay_amount))
+            if inst.remaining_due == Decimal("0.00"):
+                inst.status = "PAID"
+                inst.paid_at = now_utc
+            else:
+                inst.status = "PARTIAL"
+            db.add(
+                PaymentAllocation(
+                    payment_id=payment.id,
+                    installment_id=inst.id,
+                    allocated_amount=pay_amount,
+                )
+            )
 
     if outstanding_after == Decimal("0.00"):
         loan.status = "CLOSED"
