@@ -102,13 +102,14 @@ def record_payment(
     pay_amount = _q(payload.amount)
     pay_date = payload.payment_date or _business_today()
 
-    unpaid_installments = (
-        db.query(LoanInstallment)
-        .filter(LoanInstallment.loan_id == loan.id, LoanInstallment.remaining_due > 0)
-        .order_by(LoanInstallment.installment_number.asc())
-        .all()
+    total_paid_so_far = _q(
+        Decimal(
+            db.query(func.coalesce(func.sum(LoanInstallment.amount_paid), Decimal("0.00")))
+            .filter(LoanInstallment.loan_id == loan.id)
+            .scalar()
+        )
     )
-    total_remaining = _q(sum((inst.remaining_due for inst in unpaid_installments), Decimal("0.00")))
+    total_remaining = _q(max(Decimal("0.00"), Decimal(loan.total_repayment) - total_paid_so_far))
 
     if pay_amount > total_remaining:
         raise HTTPException(
