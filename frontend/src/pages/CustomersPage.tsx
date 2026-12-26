@@ -533,7 +533,7 @@ export function CustomersPage() {
                         if (!ln) return <span className="text-slate-400">—</span>;
                         const isW = ln.frequency === "WEEKLY";
                         return (
-                          <span className="inline-flex rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-[#5b21b6]">
+                          <span className="inline-flex whitespace-nowrap rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-[#5b21b6]">
                             {isW
                               ? isTa ? `${ln.duration_days} வாரங்கள்` : `${ln.duration_days} Weeks`
                               : isTa ? `${ln.duration_days} நாட்கள்` : `${ln.duration_days} Days`}
