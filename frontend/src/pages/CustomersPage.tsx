@@ -265,6 +265,8 @@ export function CustomersPage() {
       setPhotoFile(null);
       setAadhaarFile(null);
       setPanFile(null);
+      setChequeBookFile(null);
+      setLoanAgreementFile(null);
       setFormError(null);
     },
     onError: (err) => {
@@ -350,6 +352,8 @@ export function CustomersPage() {
     setPhotoFile(null);
     setAadhaarFile(null);
     setPanFile(null);
+    setChequeBookFile(null);
+    setLoanAgreementFile(null);
     setFormError(null);
     setModalOpen(true);
   };
@@ -406,6 +410,8 @@ export function CustomersPage() {
     setPhotoFile(null);
     setAadhaarFile(null);
     setPanFile(null);
+    setChequeBookFile(null);
+    setLoanAgreementFile(null);
     setFormError(null);
     setModalOpen(true);
   };
