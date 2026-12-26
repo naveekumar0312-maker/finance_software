@@ -42,7 +42,11 @@ export function AppLayout() {
 
   const sidebarContent = (
     <div className="flex h-full flex-col border-r border-purple-900/40 bg-gradient-to-b from-[#4c1d95] via-[#5b21b6] to-[#3b0764] text-white">
-      <div className="flex items-center justify-between border-b border-white/15 px-3 py-3.5">
+      <div
+        className={`flex border-b border-white/15 px-3 py-3.5 ${
+          collapsed ? "flex-col items-center gap-2" : "items-center justify-between"
+        }`}
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/logo.png"
