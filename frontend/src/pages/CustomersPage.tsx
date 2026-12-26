@@ -509,7 +509,7 @@ export function CustomersPage() {
                   <th className="px-4 py-3">{isTa ? "கைபேசி" : "Mobile"}</th>
                   <th className="px-4 py-3">{isTa ? "ஊர்" : "City"}</th>
                   <th className="px-4 py-3">{isTa ? "திட்டம்" : "Plan"}</th>
-                  <th className="px-4 py-3">{isTa ? "தாமதம் / நிலுவை" : "Overdue / Pending"}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{isTa ? "தாமதம் / நிலுவை" : "Overdue / Pending"}</th>
                   <th className="px-4 py-3">{isTa ? "நிலை" : "Status"}</th>
                   <th className="px-4 py-3 text-right">{isTa ? "செயல்கள்" : "Actions"}</th>
                 </tr>
@@ -543,7 +543,7 @@ export function CustomersPage() {
                     </td>
                     <td className="px-4 py-3">
                       {overdueByCustomer.has(c.id) ? (
-                        <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                        <span className="inline-flex whitespace-nowrap rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
                           {formatINR(overdueByCustomer.get(c.id)!.overdue_amount)} ({overdueByCustomer.get(c.id)!.overdue_days}d)
                         </span>
                       ) : (
