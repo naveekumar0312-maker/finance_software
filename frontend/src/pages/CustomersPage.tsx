@@ -504,7 +504,7 @@ export function CustomersPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
                 <tr>
-                  <th className="px-4 py-3">{isTa ? "வாடிக்கையாளர் எண்" : "Customer ID"}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{isTa ? "வாடிக்கையாளர் எண்" : "Customer ID"}</th>
                   <th className="px-4 py-3">{isTa ? "பெயர்" : "Name"}</th>
                   <th className="px-4 py-3">{isTa ? "கைபேசி" : "Mobile"}</th>
                   <th className="px-4 py-3">{isTa ? "ஊர்" : "City"}</th>
@@ -521,7 +521,7 @@ export function CustomersPage() {
                     onClick={() => navigate(`/customers/${c.id}`)}
                     className="cursor-pointer hover:bg-slate-50"
                   >
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-blue-700">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-blue-700">
                       {c.customer_code}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">{c.full_name}</td>
